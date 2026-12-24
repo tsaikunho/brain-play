@@ -15,6 +15,7 @@ const props = defineProps({
   result: { type: Object, default: () => ({}) }, // { title, text, items:[{label,value}], stars, badge, again }
   chip: { type: String, default: '' },
   dirty: { type: Boolean, default: false }, // 遊戲中已有操作，離開前需確認
+  hideResult: { type: Boolean, default: false }, // 結束後想讓玩家看棋盤時，先收起結算視窗
 })
 const emit = defineEmits(['start', 'reset'])
 
@@ -140,7 +141,7 @@ onMounted(() => preloadMascot(game.mascot))
               <button class="pill-button pill-yellow" @click="emit('start')">開始遊戲</button>
             </div>
           </div>
-          <div v-else-if="state === 'won' || state === 'lost'" class="board-overlay">
+          <div v-else-if="(state === 'won' || state === 'lost') && !hideResult" class="board-overlay">
             <div class="overlay-card">
               <img class="overlay-mascot" :src="won ? mascot.win.src : mascot.lose.src" :alt="won ? mascot.win.alt : mascot.lose.alt" />
               <h3 class="ribbon" :class="won ? 'ribbon-red' : 'ribbon-blue'">{{ result.title || (won ? '太棒了！' : '再試一次！') }}</h3>
@@ -154,6 +155,7 @@ onMounted(() => preloadMascot(game.mascot))
               </div>
               <div class="overlay-actions">
                 <button class="pill-button pill-yellow" @click="emit('start')">{{ result.again || '再玩一次' }}</button>
+                <slot name="result-actions" />
                 <a class="pill-button pill-blue" :href="homeUrl">返回首頁</a>
               </div>
             </div>

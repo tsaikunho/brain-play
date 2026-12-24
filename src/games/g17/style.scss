@@ -1,0 +1,32 @@
+/* G17 技能五子棋 */
+.gomoku { display:grid; justify-items:center; gap:10px; width:100%; }
+.foe-cards { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 9px; font-size:.88rem; }
+.foe-cards b { display:flex; align-items:center; gap:3px; font-weight:400; color:#a34e10; }
+.foe-cards b.used { color:#8a7a6c; text-decoration:line-through; opacity:.6; }
+.stone-board { display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr)); width:100%; max-width:420px; padding:6px; border-radius:16px; background:#eac48b; box-shadow:inset 0 0 0 3px #c9975a; }
+.stone-cell { position:relative; aspect-ratio:1; min-width:0; padding:0; border:0; border-radius:6px; background:linear-gradient(#a9743c,#a9743c) center/100% 1.5px no-repeat,linear-gradient(#a9743c,#a9743c) center/1.5px 100% no-repeat; touch-action:manipulation; }
+.stone-cell:disabled { cursor:default; }
+.stone-board:not([class*='using-']) .stone-cell:not(:disabled):not(:has(i)):hover { background-color:#ffffff66; }
+.stone-cell i { position:absolute; inset:8%; border-radius:50%; box-shadow:inset 0 -3px 3px #0000002e,0 2px 3px #0000004d; animation:popIn .2s ease-out; }
+.stone-cell .you { background:radial-gradient(circle at 35% 30%,#8fc1f5,#2f6fb5 65%); }
+.stone-cell .foe { background:radial-gradient(circle at 50% 50%,#fff3df 0 22%,transparent 24%),radial-gradient(circle at 35% 30%,#ffbd7a,#df6d1c 65%); }
+.stone-cell .rock { border-radius:38% 46% 34% 42%; background:linear-gradient(150deg,#c5c3bf,#85827d); }
+.stone-cell.changed { background-color:#fff3b0; }
+.stone-cell.reach { background-color:#bfe39a; }
+.stone-cell.chosen { background-color:#7fc04f; }
+.stone-cell.five { background-color:#ffd23f; }
+.stone-cell.yours { outline:3px dashed #6b432b; outline-offset:-2px; }
+.stone-cell.target,.skill-card.target { outline:4px solid #d9307a; outline-offset:-2px; z-index:1; }
+.stone-cell.target { background-color:#ffd9ea; }
+.stone-cell:focus-visible { outline:3px solid #6b432b; outline-offset:-1px; z-index:2; }
+.skill-row,.review-row { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:44px; }
+.skill-card { display:flex; align-items:center; justify-content:center; gap:5px; flex:1 1 0; max-width:132px; height:44px; padding:0 4px; border:0; border-radius:13px; background:var(--skill); color:#fff; white-space:nowrap; box-shadow:inset 0 2px 2px #ffffff66,0 3px 0 #0000002e; }
+.skill-card:disabled { opacity:.4; }
+.skill-card.active { outline:3px solid #6b432b; outline-offset:2px; }
+.skill-move { --skill:#3a6cae; } .skill-rock { --skill:#4c7a26; } .skill-rotate { --skill:#7a55b5; }
+
+@media (max-width:480px) {
+  .gomoku { gap:7px; }
+  .stone-board { padding:3px; }
+  .skill-card { font-size:.92rem; }
+}
