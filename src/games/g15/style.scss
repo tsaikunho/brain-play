@@ -1,0 +1,30 @@
+/* G15 偵探踩地雷 */
+.mine-board { display:grid; grid-template-columns:26px repeat(var(--n),minmax(0,1fr)); gap:3px; width:100%; max-width:430px; padding:6px 10px 10px 6px; border-radius:20px; background:#c5d9ec; box-shadow:inset 0 2px 5px #587ea344; user-select:none; -webkit-touch-callout:none; }
+.line-clue { display:flex; align-items:center; justify-content:center; min-height:26px; padding:0; border:0; border-radius:8px; background:none; color:#2f5f97; font-size:1rem; line-height:1; }
+.line-clue i { font-style:normal; font-size:.7rem; }
+.has-clue { background:#fffaf0; }
+.mine-cell { display:grid; place-items:center; aspect-ratio:1; min-width:0; padding:0; border:0; border-radius:9px; background:#7fa9d6; color:#fff; font-size:calc(9.5rem / var(--n)); line-height:1; box-shadow:inset 0 3px 2px #ffffff66,inset 0 -3px 2px #2f5f9740; transition:background .12s; touch-action:manipulation; }
+.mine-cell:disabled { cursor:default; }
+.mine-cell:not(:disabled):not(.open):not(.mine):hover { background:#93b9e2; }
+.mine-cell svg { width:60%; height:60%; }
+.flagging .mine-cell:not(.open):not(.mine) { background:#e3a08f; }
+.mine-cell.open { background:#fffaf0; box-shadow:none; }
+.mine-cell.flag { color:#fff1a8; }
+.mine-cell.mine { background:#d9534f; }
+.count-1 { color:#2f6fb5; } .count-2 { color:#4c7a26; } .count-3 { color:#c23f3c; } .count-4 { color:#6a4fae; }
+.count-5,.count-6,.count-7,.count-8 { color:#8a4a16; }
+.mine-cell.balance { background:#efe8fa; color:#6a4fae; }
+.mine-cell.area:not(.open):not(.mine) { background:#4f86c6; }
+.mine-cell.area.open { background:#e4eefa; }
+.mine-cell.source,.line-clue.source { background:#ffe08a; }
+.mine-cell.target { outline:4px solid #ffb400; outline-offset:-2px; animation:mineGlow .6s ease-in-out infinite alternate; }
+@keyframes mineGlow { from { filter:none; } to { filter:brightness(1.2); } }
+.mine-cell:focus-visible,.has-clue:focus-visible { outline:3px solid #6b432b; outline-offset:-1px; z-index:1; }
+.flag-mode.active { background:#d9534f; color:#fff; }
+.daily-button { display:flex; align-items:center; gap:6px; }
+
+@media (max-width:480px) {
+  .mine-board { grid-template-columns:22px repeat(var(--n),minmax(0,1fr)); gap:2px; padding:4px 6px 6px 3px; }
+  .line-clue { min-height:22px; font-size:.9rem; }
+  .mine-cell { border-radius:7px; font-size:calc(8rem / var(--n)); }
+}

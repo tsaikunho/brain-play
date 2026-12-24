@@ -75,6 +75,7 @@ onMounted(() => preloadMascot(game.mascot))
         <div class="title-actions">
           <button class="pill-button pill-yellow pill-large" @click="emit('start')">{{ state === 'ready' ? '開始遊戲' : '重新開始' }}</button>
           <button class="pill-button pill-green" @click="setHelp(true)">遊戲說明</button>
+          <slot name="title-actions" />
         </div>
       </div>
 

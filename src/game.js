@@ -1,4 +1,4 @@
-// 遊戲頁入口：game.html?id=g01 ～ g12，只載入該款遊戲的程式與樣式。
+// 遊戲頁入口：game.html?id=g01，只載入該款遊戲的程式與樣式。
 import { createApp } from 'vue'
 import 'bootstrap/dist/css/bootstrap-reboot.min.css'
 import './shared/styles/main.scss'

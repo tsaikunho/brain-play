@@ -13,6 +13,7 @@ export const games = [
   { id: 'g10', title: '迷宮尋寶', subtitle: '收集寶石，找到出口的寶藏！', mascot: 'lele-dragon-explorer', color: 'green' },
   { id: 'g11', title: '速算小高手', subtitle: '算得又快又準，挑戰時間！', mascot: 'congcong-bear', color: 'coral' },
   { id: 'g12', title: '彩燈記憶王', subtitle: '記住彩燈亮起的順序！', mascot: 'mimi-cat', color: 'teal' },
+  { id: 'g15', title: '偵探踩地雷', subtitle: '看線索推理，不用靠運氣！', mascot: 'tiantian-rabbit-detective', color: 'blue' },
 ]
 
 export const findGame = id => games.find(game => game.id === String(id).toLowerCase())

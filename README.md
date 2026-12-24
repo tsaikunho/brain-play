@@ -1,6 +1,6 @@
 # Brain Play 益智遊戲樂園
 
-12 款益智遊戲整合成一個 Vue 3 + Vite 專案，`index.html` 為首頁。
+13 款益智遊戲整合成一個 Vue 3 + Vite 專案，`index.html` 為首頁。
 
 **線上遊玩：** <https://tsaikunho.github.io/brain-play/>
 
@@ -19,10 +19,10 @@ npm run preview  # 預覽建置結果
 ## 結構
 ```text
 index.html              首頁
-game.html               遊戲頁（game.html?id=g01 ～ g12）
+game.html               遊戲頁（game.html?id=g01）
 public/images/mascots/  各角色的圖檔與合照 group-photo.webp
 src/home/               首頁畫面
-src/games/g01 ～ g12/   各遊戲的邏輯（App.vue）與遊戲區樣式（style.scss）
+src/games/g01、g02…/   各遊戲的邏輯（App.vue）與遊戲區樣式（style.scss）
 src/shared/             共用檔案
   games.js              遊戲清單：標題、副標、角色、配色
   useGame.js            遊戲流程：難度、狀態、對話、最佳紀錄、計時
