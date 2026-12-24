@@ -16,6 +16,7 @@ export const games = [
   { id: 'g13', title: '一步一鬼', subtitle: '你走一步，鬼才走一步！', mascot: 'dada-elephant', color: 'teal' },
   { id: 'g14', title: '變規則接龍', subtitle: '規則能換，順序要想好！', mascot: 'susu-squirrel', color: 'pink' },
   { id: 'g15', title: '偵探踩地雷', subtitle: '看線索推理，不用靠運氣！', mascot: 'tiantian-rabbit-detective', color: 'blue' },
+  { id: 'g16', title: '三球清磚', subtitle: '算準角度，三球清光！', mascot: 'bobo-owl', color: 'coral' },
   { id: 'g17', title: '技能五子棋', subtitle: '連成五顆，還有技能卡！', mascot: 'huhu-fox', color: 'orange' },
   { id: 'g19', title: '程式青蛙', subtitle: '排好指令，幫青蛙過河！', mascot: 'lele-dragon', color: 'green' },
 ]

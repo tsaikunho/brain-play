@@ -1,0 +1,32 @@
+/* G16 三球清磚 */
+.brick-game { display:grid; justify-items:center; gap:10px; width:100%; }
+.brick-field { display:block; width:100%; max-width:350px; border-radius:16px; background:#27345c; box-shadow:0 0 0 4px #4a5a92; touch-action:none; cursor:crosshair; user-select:none; }
+.brick-field .ground { fill:#1c2747; }
+.brick-field text { fill:#fff; font-size:.6px; text-anchor:middle; }
+.brick { stroke:#ffffff59; stroke-width:.04; }
+.brick.b1.row-0 { fill:#e8716b; } .brick.b1.row-1 { fill:#f0a63c; } .brick.b1.row-2 { fill:#5fa8e0; }
+.brick.b2 { fill:#8a5a34; stroke:#f3cf9a; stroke-width:.09; }
+.brick.s { fill:#8d5fc4; }
+.brick.number { fill:#3b7d3a; stroke:#b9e59a; }
+.split-mark { fill:#fff; stroke:#fff; stroke-width:.08; stroke-linecap:round; }
+.split-mark path { fill:none; }
+.mirror-back { fill:#ffffff1f; }
+.mirror { stroke:#bfeaff; stroke-width:.13; stroke-linecap:round; }
+.aim-line { fill:none; stroke:#ffffffd9; stroke-width:.07; stroke-dasharray:.02 .2; stroke-linecap:round; }
+.hint-line { fill:none; stroke:#ffd23f; stroke-width:.16; stroke-dasharray:.35 .2; }
+.launcher path { fill:#ffd23f; }
+.launcher circle,.ball { fill:#fff; stroke:#ffd23f; stroke-width:.07; }
+.spare circle { fill:#fff; } .spare .gone { fill:#ffffff33; }
+.pop { fill:none; stroke:#fff3b0; stroke-width:.12; transform-box:fill-box; transform-origin:center; animation:brickPop .35s ease-out forwards; }
+@keyframes brickPop { from { transform:scale(.5); opacity:1; } to { transform:scale(1.35); opacity:0; } }
+
+.aim-row { display:flex; align-items:center; justify-content:center; gap:12px; }
+.aim-button { display:grid; place-items:center; width:54px; height:44px; padding:0; border:1px solid var(--line); border-radius:15px; background:#fff; color:var(--ink); box-shadow:0 3px 6px #7a522f22; }
+.aim-button:disabled { opacity:.45; }
+.fire-button { display:flex; align-items:center; gap:6px; font-size:1.15rem; }
+.fire-button.target,.chip-button.undo-target { outline:4px solid #ffb400; outline-offset:1px; }
+
+@media (max-width:480px) {
+  .brick-game { gap:8px; }
+  .brick-field { max-width:270px; }
+}
