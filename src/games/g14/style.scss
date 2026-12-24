@@ -1,0 +1,44 @@
+/* G14 變規則接龍 */
+.card-table { --card:52px; --tall:70px; --peek:27px; display:grid; gap:14px; width:100%; padding:12px 8px; border-radius:18px; background:#4b8a63; box-shadow:inset 0 0 0 3px #37694a; }
+.columns { display:grid; grid-template-columns:repeat(var(--columns),minmax(0,var(--card))); justify-content:center; gap:5px; height:calc(var(--tall) + var(--peek) * (var(--height) - 1)); }
+.column { position:relative; padding:0; border:0; border-radius:9px; background:#ffffff1c; }
+.column:disabled { cursor:default; }
+.card { position:relative; display:block; width:100%; height:var(--tall); border:1px solid #cdbfae; border-radius:9px; background:#fffdf7; color:var(--suit); box-shadow:0 2px 3px #0000002e; }
+.column .card { position:absolute; left:0; top:calc(var(--peek) * var(--at)); }
+.card b { position:absolute; top:3px; left:0; right:0; display:flex; align-items:center; justify-content:center; gap:2px; font-size:1.25rem; line-height:1; font-weight:400; }
+.card i { font-style:normal; font-size:1rem; font-family:'Segoe UI Symbol','Noto Sans Symbols 2',sans-serif; }
+.card em { position:absolute; left:0; right:0; bottom:5px; text-align:center; font-style:normal; font-size:1.8rem; line-height:1; font-family:'Segoe UI Symbol','Noto Sans Symbols 2',sans-serif; }
+.card.covered { background:#ece5d8; }
+.card.covered em { display:none; }
+.card.empty { border:2px dashed #ffffff80; background:none; box-shadow:none; }
+.suit-0 { --suit:#cc3340; } .suit-1 { --suit:#2c3440; } .suit-2 { --suit:#b35a00; } .suit-3 { --suit:#23713a; }
+.column.playable .card:last-child { box-shadow:0 0 0 3px #ffe27a; }
+.column.target .card:last-child,.stock.target .card { box-shadow:0 0 0 4px #ffb400,0 0 12px 4px #ffe27a; }
+.column.shaking { animation:shake .3s; }
+.column:not(:disabled):hover .card:last-child { translate:0 -3px; }
+
+.hand-row { display:grid; grid-template-columns:auto auto minmax(0,150px); justify-content:center; align-items:center; gap:18px; color:#fff; }
+.hand-row small { display:block; font-size:.82rem; text-align:center; }
+.stock { padding:0; border:0; background:none; color:inherit; }
+.stock .card,.current .card { width:var(--card); margin:0 auto 4px; }
+.stock .card:not(.empty) { box-shadow:3px 3px 0 #d8cdbb,6px 6px 0 #bfb29d; margin-bottom:9px; }
+.current .card { animation:popIn .2s ease-out; scale:1.08; box-shadow:0 0 0 3px #fff; margin-bottom:9px; }
+.rule-now { display:grid; gap:4px; }
+.rule-now strong { padding:9px 4px; border-radius:12px; background:var(--rule); font-weight:400; font-size:1.15rem; text-align:center; white-space:nowrap; box-shadow:inset 0 0 0 2px #ffffff80; animation:popIn .25s ease-out; }
+.rule-near { --rule:#3a6cae; } .rule-suit { --rule:#b23a63; } .rule-ten { --rule:#7a55b5; } .rule-skip { --rule:#9a5a10; }
+
+.rule-cards { display:flex; align-items:center; justify-content:center; gap:7px; color:#fff; font-size:.9rem; }
+.rule-cards button { flex:0 1 112px; min-height:42px; padding:0 4px; border:0; border-radius:12px; background:var(--rule); color:#fff; font-size:1rem; white-space:nowrap; box-shadow:inset 0 2px 2px #ffffff66,0 3px 0 #0000003d; }
+.rule-cards button.used { background:#37694a; box-shadow:none; text-decoration:line-through; opacity:.7; }
+.rule-cards button.target,.chip-button.undo-target { outline:4px solid #ffb400; outline-offset:1px; }
+
+@media (max-width:480px) {
+  .card-table { --card:42px; --tall:60px; --peek:25px; gap:11px; padding:9px 5px; }
+  .columns { gap:3px; }
+  .card b { font-size:1.15rem; }
+  .card em { font-size:1.45rem; }
+  .hand-row { gap:14px; grid-template-columns:auto auto minmax(0,130px); }
+  .rule-cards { gap:5px; }
+  .rule-cards span { display:none; }
+  .rule-cards button { font-size:.95rem; }
+}
