@@ -9,7 +9,7 @@ import { formatTime } from '../../shared/timer'
 import { play } from '../../shared/sound'
 
 const info = {
-  readyText: '和咪咪貓一起動手拼拼看！',
+  readyText: '和達達象一起動手拼拼看！',
   tip: '先放大三角形，小的拼板最後再補！',
   deco: [{ icon: Triangle, color: 'red' }, { icon: Square, color: 'green' }, { icon: Shapes, color: 'blue' }, { icon: Diamond, color: 'purple' }],
   help: [

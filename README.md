@@ -20,7 +20,7 @@ npm run preview  # 預覽建置結果
 ```text
 index.html              首頁
 game.html               遊戲頁（game.html?id=g01 ～ g12）
-public/images/mascots/  四位角色的圖檔與合照 group-photo.webp
+public/images/mascots/  各角色的圖檔與合照 group-photo.webp
 src/home/               首頁畫面
 src/games/g01 ～ g12/   各遊戲的邏輯（App.vue）與遊戲區樣式（style.scss）
 src/shared/             共用檔案

@@ -10,7 +10,7 @@ import { pick } from '../../shared/random'
 import { play } from '../../shared/sound'
 
 const info = {
-  readyText: '和聰聰熊一起把數字排整齊吧！',
+  readyText: '和呼呼狐一起把數字排整齊吧！',
   tip: '先排好第一排，再排第一列，會比較簡單！',
   deco: [{ text: '1', color: 'purple' }, { text: '2', color: 'blue' }, { text: '3', color: 'orange' }, { text: '4', color: 'green' }],
   help: [

@@ -10,7 +10,7 @@ import { formatTime } from '../../shared/timer'
 import { play } from '../../shared/sound'
 
 const info = {
-  readyText: '和聰聰熊一起當數獨小達人吧！',
+  readyText: '和博博貓頭鷹一起當數獨小達人吧！',
   tip: '先找只缺一兩個數字的行、列或宮格！',
   deco: [{ text: '1', color: 'purple' }, { icon: Pencil, color: 'blue' }, { text: '9', color: 'orange' }, { icon: BookOpen, color: 'green' }],
   help: [

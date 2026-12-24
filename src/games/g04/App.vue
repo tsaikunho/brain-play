@@ -10,7 +10,7 @@ import { pick, randInt, shuffle } from '../../shared/random'
 import { play } from '../../shared/sound'
 
 const info = {
-  readyText: '和咪咪貓一起當小偵探吧！',
+  readyText: '和甜甜兔一起當小偵探吧！',
   tip: '一區一區慢慢比對，看看顏色、大小和有沒有少東西！',
   deco: [{ icon: Search, color: 'blue' }, { icon: Eye, color: 'purple' }, { icon: Heart, color: 'pink' }, { text: '?', color: 'orange' }],
   help: [

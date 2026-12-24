@@ -11,7 +11,7 @@ import { formatTime } from '../../shared/timer'
 import { pick, shuffle } from '../../shared/random'
 import { play } from '../../shared/sound'
 
-const { images: mascot } = getMascot('lele-dragon')
+const { images: mascot } = getMascot('lele-dragon-explorer')
 
 const info = {
   readyText: '和樂樂龍一起去探險吧！',
@@ -214,7 +214,7 @@ resetToReady()
           >
             <span v-if="cell === exit" class="treasure" :class="{ open: unlocked }"><Crown :stroke-width="2.4" /></span>
             <span v-for="g in gems.filter(g => g.cell === cell && !g.taken)" :key="g.cell" class="gem"><Gem :stroke-width="2.4" /></span>
-            <span v-if="cell === player" class="explorer"><img :src="mascot.peek.src" alt="樂樂龍" /></span>
+            <span v-if="cell === player" class="explorer"><img :src="mascot.wave.src" alt="樂樂龍" /></span>
           </div>
         </div>
       </div>

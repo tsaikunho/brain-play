@@ -9,7 +9,7 @@ import { shuffle } from '../../shared/random'
 import { play } from '../../shared/sound'
 
 const info = {
-  readyText: '和甜甜兔一起來猜猜看！',
+  readyText: '和咪咪貓一起來猜猜看！',
   tip: '先想想答案有幾個字，再從下面挑出來！',
   deco: [{ text: '字', color: 'red' }, { icon: BookOpen, color: 'blue' }, { text: '謎', color: 'purple' }, { icon: Lightbulb, color: 'yellow' }],
   help: [

@@ -7,7 +7,7 @@ import { pick, randInt } from '../../shared/random'
 import { play } from '../../shared/sound'
 
 const info = {
-  readyText: '和樂樂龍一起比比看誰的反應快！',
+  readyText: '和速速松鼠一起比比看誰的反應快！',
   tip: '金幣分數最高，看到炸彈千萬別點！',
   deco: [{ icon: Star, color: 'yellow' }, { icon: Zap, color: 'orange' }, { icon: Coins, color: 'green' }, { icon: Timer, color: 'blue' }],
   help: [
