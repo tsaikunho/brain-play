@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Huninn&display=swap');
+
+/* 首頁與遊戲頁共用：字型、色票、主題色 */
+:root {
+  --ink:#6b432b;
+  --ink-soft:#94704f;
+  --cream:#fffaf0;
+  --line:#f0dcc0;
+  --red:#ee6e6b;
+  --yellow-dark:#e39b26;
+  --green:#8dbb5c;
+  --blue:#6a9fe0;
+  --purple:#9c86d0;
+  --pink:#f39bb4;
+  --orange:#f79a4b;
+  font-family:'Huninn','Microsoft JhengHei',sans-serif;
+  color:var(--ink);
+
+  /* 預設主題，可用 theme-xxx 覆蓋 */
+  --title-a:#ffeebb; --title-b:#fff7e0;
+  --panel-a:#b9d8f2; --panel-b:#dcebf7; --panel-c:#c8dff2; --panel-line:#a9cae8; --panel-shadow:#587ea3;
+  --accent:#c94b48; --accent-soft:#f3e3ca;
+}
+.theme-pink { --title-a:#ffdfe6; --title-b:#fff0f2; --panel-a:#f9cfd9; --panel-b:#fde8ec; --panel-c:#f8d6de; --panel-line:#efb3c2; --panel-shadow:#b0607a; --accent:#e0607e; }
+.theme-orange { --title-a:#ffe0b8; --title-b:#fff2df; --panel-a:#ffd7a8; --panel-b:#ffeedb; --panel-c:#ffdcb5; --panel-line:#f2bd83; --panel-shadow:#a86b2c; --accent:#e47a2e; }
+.theme-green { --title-a:#e1f1c4; --title-b:#f3f9e6; --panel-a:#cfe6b0; --panel-b:#e9f4da; --panel-c:#d6eabd; --panel-line:#b2d28c; --panel-shadow:#5d8a3a; --accent:#5f9a3a; }
+.theme-purple { --title-a:#e7dcf7; --title-b:#f5effc; --panel-a:#d9cbf0; --panel-b:#efe8fa; --panel-c:#dfd3f3; --panel-line:#c1addf; --panel-shadow:#6f5a9e; --accent:#7c66b3; }
+.theme-blue { --title-a:#d4e8fa; --title-b:#edf5fd; --panel-a:#b9d8f2; --panel-b:#dcebf7; --panel-c:#c8dff2; --panel-line:#a9cae8; --panel-shadow:#587ea3; --accent:#4a7dc0; }
+.theme-yellow { --title-a:#ffeebb; --title-b:#fff7e0; --panel-a:#ffe7a3; --panel-b:#fff4d4; --panel-c:#ffeab0; --panel-line:#f0cf78; --panel-shadow:#a8802c; --accent:#e39b26; }
+.theme-teal { --title-a:#d3f0ea; --title-b:#ecf9f6; --panel-a:#bfe5dc; --panel-b:#e2f4ef; --panel-c:#c9e9e1; --panel-line:#9fd2c5; --panel-shadow:#3f8a79; --accent:#2f9a85; }
+.theme-coral { --title-a:#ffdcd2; --title-b:#fff0eb; --panel-a:#fbc9bd; --panel-b:#fde6e0; --panel-c:#f9d2c8; --panel-line:#efaa98; --panel-shadow:#b05a44; --accent:#e0684e; }
+
+* { box-sizing:border-box; }
+body { margin:0; min-width:320px; min-height:100vh; background:#fff8ec; color:var(--ink); font-family:inherit; }
+button { font:inherit; }
+h1,h2,h3,p { margin:0; }

@@ -1,0 +1,12 @@
+/* G05 連線大挑戰 */
+.flow-board { display:block; width:100%; max-width:420px; height:auto; aspect-ratio:1; padding:8px; border-radius:20px; background:#e9dcc2; box-shadow:inset 0 2px 5px #7a522f33; touch-action:none; user-select:none; cursor:pointer; }
+.flow-bg { fill:#e9dcc2; }
+.flow-cell { fill:#fff8ea; transition:fill .15s; }
+.flow-line { fill:none; stroke-width:.36; stroke-linecap:round; stroke-linejoin:round; opacity:.85; }
+.flow-line.done { opacity:1; }
+.flow-dot { stroke:#fff; stroke-width:.06; filter:drop-shadow(0 .03px .04px #0004); }
+.tip-actions .chip-button { padding:6px 11px; }
+
+@media (max-width:480px) {
+  .flow-board { padding:5px; }
+}

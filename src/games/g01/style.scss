@@ -1,0 +1,25 @@
+/* G01 數字合併王 */
+.merge-board { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; width:100%; max-width:410px; padding:10px; border-radius:20px; background:#c9a888; box-shadow:inset 0 2px 5px #7a522f33; touch-action:none; user-select:none; }
+.tile { display:grid; place-items:center; aspect-ratio:1; border-radius:13px; background:#7d69b5; color:#fff; font-size:2.2rem; box-shadow:inset 0 3px 3px #ffffff80,inset 0 -3px 3px #7a522f1f,0 2px 3px #7a522f2e; }
+.tile span { animation:popIn .16s ease-out; }
+.tile-empty { background:#b79678; box-shadow:inset 0 2px 5px #7a522f33; }
+.tile-2 { background:#fdf0da; color:var(--ink); }
+.tile-4 { background:#fcdcb4; color:var(--ink); }
+.tile-8 { background:#ffc941; color:var(--ink); }
+.tile-16 { background:#fb9438; color:#4f2a10; }
+.tile-32 { background:#d9534f; }
+.tile-64 { background:#c14e84; }
+.tile-128 { background:#7d69b5; }
+.tile-256 { background:#4a7dc0; }
+.tile-512 { background:#5f8a35; }
+.tile-1024 { background:#b5651d; }
+.tile-2048 { background:#c23f3c; }
+.tile-4096 { background:#5b4592; }
+.tile-128,.tile-256,.tile-512 { font-size:1.8rem; }
+.tile-1024,.tile-2048,.tile-4096 { font-size:1.45rem; }
+
+@media (max-width:480px) {
+  .tile { font-size:1.8rem; }
+  .tile-128,.tile-256,.tile-512 { font-size:1.5rem; }
+  .tile-1024,.tile-2048,.tile-4096 { font-size:1.2rem; }
+}

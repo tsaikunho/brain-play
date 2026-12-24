@@ -1,0 +1,14 @@
+/* G10 迷宮尋寶 */
+.maze-wrap { width:100%; max-width:420px; padding:8px; border-radius:18px; background:#e8d3ae; box-shadow:inset 0 2px 5px #7a522f33; touch-action:none; user-select:none; }
+.maze-wrap.bumped { animation:shake .2s; }
+.maze { display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr)); border:3px solid #8a6542; border-radius:6px; background:#fbf1dc; }
+.maze-cell { position:relative; display:grid; place-items:center; aspect-ratio:1; margin:-1.5px; transition:background .2s; }
+.maze-cell.visited { background:#f3e2bf; }
+.maze-cell.hint { background:#ffe27a; }
+.gem { display:grid; place-items:center; width:72%; aspect-ratio:1; color:#3f86d6; animation:gemGlow 1s ease-in-out infinite alternate; }
+.gem svg,.treasure svg { width:100%; height:100%; }
+.treasure { display:grid; place-items:center; width:80%; aspect-ratio:1; padding:8%; border-radius:30%; background:#c9b79c; color:#fff; }
+.treasure.open { background:#f5b52d; animation:gemGlow .8s ease-in-out infinite alternate; }
+.explorer { position:absolute; inset:4%; z-index:1; overflow:hidden; border:2px solid #fff; border-radius:50%; background:#cfe6b0; box-shadow:0 2px 4px #0003; }
+.explorer img { position:absolute; left:50%; top:4%; width:118%; translate:-50% 0; }
+@keyframes gemGlow { from { transform:scale(.88); } to { transform:scale(1.05); } }

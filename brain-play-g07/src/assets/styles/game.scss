@@ -1,0 +1,24 @@
+/* G07 反應力大考驗 */
+.field { display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); gap:10px 12px; width:100%; max-width:440px; padding:16px 14px 12px; border-radius:22px; background:radial-gradient(circle at 30% 20%,#c9e8a6,#a7d47f 70%); box-shadow:inset 0 2px 6px #4f7a2c44; touch-action:manipulation; user-select:none; }
+.hole-cell { position:relative; aspect-ratio:1/0.95; padding:0; border:0; background:none; overflow:hidden; border-radius:0 0 40% 40%; -webkit-tap-highlight-color:transparent; }
+.hole-cell:disabled { cursor:default; }
+.hole { position:absolute; left:8%; right:8%; bottom:10%; height:34%; border-radius:50%; background:radial-gradient(ellipse at 50% 35%,#4a3426,#7a5639 70%); box-shadow:0 3px 0 #8d6a48; }
+.hole-front { position:absolute; left:4%; right:4%; bottom:0; height:22%; border-radius:0 0 50% 50% / 0 0 100% 100%; background:#a7d47f; pointer-events:none; }
+.target { position:absolute; left:50%; bottom:20%; display:grid; place-items:center; width:62%; aspect-ratio:1; translate:-50% 0; border-radius:50%; color:#fff; box-shadow:inset 0 4px 4px #ffffff70,inset 0 -5px 5px #0000002a,0 4px 8px #0003; transition:transform .1s; }
+.target svg { width:58%; height:58%; }
+.target-star { background:radial-gradient(circle at 35% 30%,#ffe27a,#f5b52d); }
+.target-coin { background:radial-gradient(circle at 35% 30%,#ffd36b,#e88a1c); outline:3px solid #fff6; }
+.target-bomb { background:radial-gradient(circle at 35% 30%,#8a7a72,#4a3a32); }
+.target.hit { transform:scale(1.25); opacity:0; transition:transform .25s,opacity .25s; }
+.pop-enter-active { animation:rise .18s ease-out; }
+.pop-leave-active { animation:rise .16s ease-in reverse; }
+@keyframes rise { from { transform:translateY(70%); } to { transform:translateY(0); } }
+.score-pop { position:absolute; left:50%; top:4%; translate:-50% 0; color:#e0684e; font-size:1.2rem; text-shadow:0 2px 0 #fff,0 0 6px #fff; pointer-events:none; animation:floatUp .65s ease-out forwards; }
+.score-pop.bad { color:#5a4a42; }
+@keyframes floatUp { from { transform:translateY(10px); opacity:1; } to { transform:translateY(-18px); opacity:0; } }
+.best-chip { padding:5px 12px; border-radius:999px; background:#fff; border:1px solid var(--line); font-size:.85rem; white-space:nowrap; }
+
+@media (max-width:480px) {
+  .field { gap:6px 8px; padding:10px 8px 8px; }
+  .score-pop { font-size:1rem; }
+}
