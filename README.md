@@ -2,6 +2,8 @@
 
 12 款益智遊戲整合成一個 Vue 3 + Vite 專案，`index.html` 為首頁。
 
+**線上遊玩：** <https://tsaikunho.github.io/brain-play/>
+
 ## 執行
 需要 Node.js 20.19+ 或 22.12+。
 
