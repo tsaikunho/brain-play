@@ -21,7 +21,6 @@
 @keyframes mineGlow { from { filter:none; } to { filter:brightness(1.2); } }
 .mine-cell:focus-visible,.has-clue:focus-visible { outline:3px solid #6b432b; outline-offset:-1px; z-index:1; }
 .flag-mode.active { background:#d9534f; color:#fff; }
-.daily-button { display:flex; align-items:center; gap:6px; }
 
 @media (max-width:480px) {
   .mine-board { grid-template-columns:22px repeat(var(--n),minmax(0,1fr)); gap:2px; padding:4px 6px 6px 3px; }

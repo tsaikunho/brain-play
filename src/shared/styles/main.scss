@@ -50,6 +50,7 @@
 .pill-button:hover { filter:brightness(1.05); }
 .pill-button:active { transform:translateY(3px); }
 .pill-button:disabled { opacity:.5; }
+.daily-button { display:flex; align-items:center; gap:6px; }
 .pill-large { width:min(100%,270px); font-size:1.4rem; }
 .pill-yellow { color:#6b3f16; background:linear-gradient(#ffd769,#ffbd3a); --edge:var(--yellow-dark); }
 .pill-green { color:#fff; background:#5f8a35; --edge:#4a6e27; }

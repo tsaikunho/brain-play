@@ -1,18 +1,18 @@
 <script setup>
 import { computed, onUnmounted, ref } from 'vue'
-import { Bomb, CalendarDays, Flag, Lightbulb, Scale, Search } from 'lucide-vue-next'
+import { Bomb, Flag, Lightbulb, Scale, Search } from 'lucide-vue-next'
 import GameShell from '../../shared/components/GameShell.vue'
+import DailyButton from '../../shared/components/DailyButton.vue'
 import HintButton from '../../shared/components/HintButton.vue'
 import { useGame } from '../../shared/useGame'
 import { useKeydown } from '../../shared/input'
 import { formatTime } from '../../shared/timer'
-import { seededRandom } from '../../shared/random'
+import { useDaily } from '../../shared/daily'
 import { play } from '../../shared/sound'
 import { explain, findHint, makeMinefield, spread, whyMine } from './minefield'
 
 const HEARTS = 3
 const HINTS = 3
-const DAILY_KEY = 'brain-play-g15-daily' // { date, times: { 難度: 秒數 } }，只留當天
 
 const difficulties = [
   { id: 'easy', label: '簡單', description: '數字線索', detail: '6×6・8 顆', n: 6, mines: 8, lines: 4, balances: 0, maxTier: 1, minHard: 0 },
@@ -35,6 +35,7 @@ const session = useGame('g15', {
   lowerIsBetter: true,
 })
 const { difficulty, level, state, timer, best, isBest, say, record, ready, begin, end } = session
+const { isDaily: daily, dailyBest: dailyTime, saveDaily, refreshDaily, dailyRandom } = useDaily('g15', difficulty)
 
 const puzzle = ref(null)
 const opened = ref(new Set())
@@ -45,7 +46,6 @@ const hints = ref(HINTS)
 const flagMode = ref(false)
 const picked = ref(null) // 玩家點選的線索
 const hint = ref(null) // { sources, cells, mine }
-const daily = ref(false)
 const acted = ref(false)
 const board = ref(null)
 let holdTimer = null
@@ -57,27 +57,6 @@ const view = {
   isOpen: cell => opened.value.has(cell),
   isFlagged: cell => flags.value.has(cell),
   isFound: cell => found.value.has(cell),
-}
-
-// 今天的日期（玩家當地時間）
-function today() {
-  const now = new Date()
-  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(v => String(v).padStart(2, '0')).join('-')
-}
-function readDaily() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(DAILY_KEY))
-    if (saved?.date === today() && saved.times) return saved
-  } catch { /* 資料損壞時當作還沒玩 */ }
-  return { date: today(), times: {} }
-}
-const dailyRecord = ref(readDaily())
-const dailyTime = computed(() => dailyRecord.value.times[difficulty.value])
-function saveDaily(seconds) {
-  const saved = readDaily()
-  saved.times[difficulty.value] = Math.min(seconds, saved.times[difficulty.value] ?? Infinity)
-  dailyRecord.value = saved
-  localStorage.setItem(DAILY_KEY, JSON.stringify(saved))
 }
 
 const stats = computed(() => [
@@ -118,7 +97,7 @@ function startGame() {
 }
 function startDaily() {
   daily.value = true
-  setup(seededRandom(`g15-${today()}-${difficulty.value}`))
+  setup(dailyRandom())
   begin('cheer', '這是今日挑戰，今天每個人的題目都一樣喔！')
 }
 
@@ -244,7 +223,7 @@ useKeydown(event => {
 
 function resetToReady() {
   daily.value = false
-  dailyRecord.value = readDaily()
+  refreshDaily()
   setup()
   ready()
 }
@@ -258,9 +237,7 @@ resetToReady()
     @start="startGame" @reset="resetToReady"
   >
     <template #title-actions>
-      <button v-if="state === 'ready'" class="pill-button pill-blue daily-button" @click="startDaily">
-        <CalendarDays :size="18" /> 今日挑戰<template v-if="dailyTime !== undefined">・完成 {{ formatTime(dailyTime) }}</template>
-      </button>
+      <DailyButton v-if="state === 'ready'" :done="dailyTime === undefined ? '' : formatTime(dailyTime)" @click="startDaily" />
     </template>
     <template #board>
       <div ref="board" class="mine-board" :class="{ flagging: flagMode }" :style="{ '--n': puzzle.n }">
