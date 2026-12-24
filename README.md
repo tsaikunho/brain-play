@@ -1,6 +1,6 @@
 # Brain Play 益智遊戲樂園
 
-18 款益智遊戲整合成一個 Vue 3 + Vite 專案，`index.html` 為首頁。
+19 款益智遊戲整合成一個 Vue 3 + Vite 專案，`index.html` 為首頁。
 
 **線上遊玩：** <https://tsaikunho.github.io/brain-play/>
 

@@ -18,6 +18,7 @@ export const games = [
   { id: 'g15', title: '偵探踩地雷', subtitle: '看線索推理，不用靠運氣！', mascot: 'tiantian-rabbit-detective', color: 'blue' },
   { id: 'g16', title: '三球清磚', subtitle: '算準角度，三球清光！', mascot: 'bobo-owl', color: 'coral' },
   { id: 'g17', title: '技能五子棋', subtitle: '連成五顆，還有技能卡！', mascot: 'huhu-fox', color: 'orange' },
+  { id: 'g18', title: '火箭聽口令', subtitle: '口令一直變，看清楚再發射！', mascot: 'congcong-bear', color: 'purple' },
   { id: 'g19', title: '程式青蛙', subtitle: '排好指令，幫青蛙過河！', mascot: 'lele-dragon', color: 'green' },
 ]
 

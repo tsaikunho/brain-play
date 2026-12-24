@@ -1,0 +1,50 @@
+/* G18 火箭聽口令 */
+.command-game { display:grid; justify-items:center; gap:10px; width:100%; }
+.paint-red { --paint:#e0524d; --shape:50%; }
+.paint-blue { --paint:#2f7fd0; --shape:12px; }
+.paint-yellow { --paint:#f7c62f; --shape:50% 50% 12px 12px; --text:#4b3410; }
+.paint-green { --paint:#3b9550; --shape:12px 12px 50% 50%; }
+
+.command-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 14px; width:100%; max-width:440px; min-height:46px; padding:6px 14px; border:3px solid var(--paint,#8d74c9); border-radius:16px; background:#fff; color:var(--ink); }
+.command-bar strong { font-size:1.35rem; }
+.command-bar .memory { padding:2px 12px; border-radius:99px; background:#ece5fb; font-size:1.05rem; }
+
+.space-field { position:relative; width:100%; max-width:440px; height:330px; overflow:hidden; border-radius:18px; background:radial-gradient(#ffffff8c 1px,transparent 1.6px) 0 0/46px 52px,radial-gradient(#ffffff59 1px,transparent 1.6px) 20px 28px/62px 58px,linear-gradient(#1d2550,#3b3b7c); user-select:none; }
+.target-row { position:absolute; left:0; right:0; display:grid; grid-template-columns:repeat(var(--lanes),1fr); justify-items:center; padding-top:8px; }
+.target { display:grid; place-items:center; width:72px; height:72px; padding:0; border:4px solid #ffffffd9; border-radius:var(--shape); background:var(--paint); color:var(--text,#fff); font-size:1.9rem; touch-action:manipulation; }
+.target:disabled { opacity:1; }
+.target.right { box-shadow:0 0 0 5px #ffd23f,0 0 22px 6px #ffd23f; }
+.target.wrong { animation:shake .35s; opacity:.55; }
+.target.boom { animation:targetBoom .4s ease-out forwards; }
+.target.away { opacity:.25; transition:opacity .2s; }
+@keyframes targetBoom { 40% { transform:scale(1.3); filter:brightness(1.7); } to { transform:scale(.2); opacity:0; } }
+.cue { position:absolute; z-index:1; top:88px; left:50%; display:grid; place-items:center; width:46px; height:46px; transform:translateX(-50%); border:3px solid #fff; border-radius:50%; }
+.cue.sun { background:#ffd23f; color:#8a4b00; } .cue.moon { background:#5a4aa8; color:#fff; }
+
+.ground-line { position:absolute; right:0; bottom:44px; left:0; border-top:3px dashed #ff9d8f99; }
+.ship { position:absolute; bottom:4px; display:grid; transform:translateX(-50%) rotate(-45deg); transition:left .1s; color:#ffd23f; }
+.beam { position:absolute; bottom:42px; width:8px; transform:translateX(-50%); border-radius:8px; background:linear-gradient(#fff,#ffd23f); animation:beamFade .4s ease-out forwards; pointer-events:none; }
+@keyframes beamFade { 50% { opacity:1; } to { opacity:0; } }
+
+.command-card { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:14px; color:#fff; text-align:center; animation:popIn .25s; }
+.command-card small { padding:2px 16px; border-radius:99px; background:#e0524d; font-size:1rem; }
+.command-card h3 { margin:0; color:#ffe27a; font-size:1.8rem; }
+.command-card p { margin:0; font-size:1.05rem; }
+.command-card .first-ref b { padding:0 10px; border-radius:8px; background:#fff; color:#3b3b7c; font-size:1.3rem; }
+.go-on { position:absolute; bottom:6px; left:50%; translate:-50% 0; }
+.go-on.high { top:16px; bottom:auto; }
+
+.skip-button { display:flex; align-items:center; gap:6px; }
+.skip-button:disabled { opacity:.55; }
+.skip-button.glow { outline:5px solid #ffb400; opacity:1; }
+
+@media (max-width:480px) {
+  .command-game { gap:8px; }
+  .command-bar { padding:4px 8px; }
+  .command-bar strong { font-size:1.2rem; }
+  .command-bar .memory { padding:2px 8px; font-size:.95rem; }
+  .space-field { height:280px; }
+  .ground-line { bottom:36px; }
+  .target { width:62px; height:62px; font-size:1.65rem; }
+  .cue { top:76px; width:42px; height:42px; }
+}
