@@ -11,3 +11,11 @@ export function saveBest(key, value, lowerIsBetter = false) {
   if (better) localStorage.setItem(key, String(value))
   return better
 }
+
+// 一般文字設定；無法使用瀏覽器儲存時安靜略過
+export function readText(key) {
+  try { return localStorage.getItem(key) } catch { return null }
+}
+export function saveText(key, value) {
+  try { localStorage.setItem(key, value) } catch { /* 只影響下次的預設 */ }
+}

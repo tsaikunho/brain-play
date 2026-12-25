@@ -4,6 +4,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { ArrowLeft, RotateCcw, Volume2, VolumeX, HelpCircle, X } from 'lucide-vue-next'
 import DailyButton from './DailyButton.vue'
+import { useAdvice } from '../advice'
 import { getMascot, preloadMascot } from '../mascot'
 import { homeUrl, stickersUrl } from '../games'
 import { useKeydown } from '../input'
@@ -30,7 +31,12 @@ const won = computed(() => state.value === 'won')
 // 沒有自訂星星的遊戲：過關 2 顆，破紀錄 3 顆
 const stars = computed(() => props.result.stars ?? (won.value ? (isBest.value ? 3 : 2) : undefined))
 const reward = ref(null) // 這一局得到的星星
-watch(won, now => { reward.value = now ? earnStars(game.code.toLowerCase(), stars.value) : null })
+const { advice, ...track } = useAdvice(game.code.toLowerCase(), difficulties, difficulty)
+watch(state, now => {
+  reward.value = now === 'won' ? earnStars(game.code.toLowerCase(), stars.value) : null
+  if (now === 'won') track.won(stars.value)
+  if (now === 'lost') track.lost()
+})
 
 function setHelp(value) {
   showHelp.value = value
@@ -40,6 +46,7 @@ function setHelp(value) {
 const isDaily = computed(() => Boolean(props.daily?.isDaily.value))
 const dailyDone = computed(() => (props.daily?.dailyBest.value === undefined ? '' : `${props.daily.dailyBest.value} ${props.daily.unit}`))
 function start(today = false) {
+  if (advice.value && state.value !== 'playing') track.clear() // 看到建議但沒有換，先不再提醒
   props.daily?.openDaily(today)
   emit('start')
 }
@@ -51,6 +58,17 @@ const resultText = computed(() => (isDaily.value && won.value ? `今日挑戰 ${
 // 遊戲中已有操作時，先確認再離開
 const confirmLeave = text => state.value !== 'playing' || !props.dirty || window.confirm(text)
 
+// 依建議換難度：回到開始畫面，看清楚新難度再開始
+function takeAdvice() {
+  const { id } = advice.value
+  track.clear()
+  difficulty.value = id
+  reset()
+}
+// 中途放棄（重新開始或離開）
+function giveUp() {
+  if (state.value === 'playing' && props.dirty) track.gaveUp()
+}
 function chooseDifficulty(id) {
   if (id === difficulty.value || !confirmLeave('更改難度會重新開始目前遊戲，確定嗎？')) return
   difficulty.value = id
@@ -59,10 +77,15 @@ function chooseDifficulty(id) {
 // 遊戲中先回到難度選擇；已在難度選擇時回到首頁
 function goBack() {
   if (state.value === 'ready') location.assign(homeUrl)
-  else if (confirmLeave('返回難度選擇會結束目前遊戲，確定嗎？')) reset()
+  else if (confirmLeave('返回難度選擇會結束目前遊戲，確定嗎？')) {
+    giveUp()
+    reset()
+  }
 }
 function restart() {
-  if (confirmLeave('要重新開始這一局嗎？')) start()
+  if (!confirmLeave('要重新開始這一局嗎？')) return
+  giveUp()
+  start()
 }
 function onKeydown(event) {
   if (event.key === 'Escape' && showHelp.value) setHelp(false)
@@ -95,6 +118,7 @@ onMounted(() => preloadMascot(game.mascot))
         <div class="title-actions">
           <button class="pill-button pill-yellow pill-large" @click="start()">{{ state === 'ready' ? '開始遊戲' : '重新開始' }}</button>
           <button class="pill-button pill-green" @click="setHelp(true)">遊戲說明</button>
+          <button v-if="advice && state === 'ready'" class="pill-button advice-button" @click="takeAdvice">{{ advice.text }} →</button>
           <DailyButton v-if="daily && state === 'ready'" :done="dailyDone" @click="start(true)" />
           <slot name="title-actions" />
         </div>
@@ -174,6 +198,7 @@ onMounted(() => preloadMascot(game.mascot))
                 <div v-for="item in result.items" :key="item.label" class="result-item"><small>{{ item.label }}</small><strong>{{ item.value }}</strong></div>
               </div>
               <a v-if="reward" class="reward-link" :href="stickersUrl">得到 {{ reward.gained + reward.bonus }} 顆星星{{ reward.bonus ? `（今天首次過關 +${reward.bonus}）` : '' }}<br />共 {{ reward.stars }} 顆，去換貼紙 →</a>
+              <button v-if="advice" class="pill-button advice-button" @click="takeAdvice">{{ advice.text }} →</button>
               <div class="overlay-actions">
                 <button class="pill-button pill-yellow" @click="start()">{{ isDaily ? '玩新的一局' : result.again || '再玩一次' }}</button>
                 <slot name="result-actions" />

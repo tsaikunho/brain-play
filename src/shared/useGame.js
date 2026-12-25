@@ -3,12 +3,12 @@
 import { computed, ref } from 'vue'
 import { findGame } from './games'
 import { play } from './sound'
-import { readBest, saveBest } from './storage'
+import { readBest, readText, saveBest, saveText } from './storage'
 import { useTimer } from './timer'
 
 export function useGame(id, {
   difficulties, // [{ id, label, description, detail, time, ... }]，time 為限時秒數，不填就是往上計時
-  initial = 'easy', // 預設難度
+  initial = 'easy', // 第一次玩的難度，之後會記住上次玩的
   timed = true, // 不需要計時的遊戲設為 false
   onTimeout,
   onHelp, // 開關說明時的處理，預設為暫停／繼續計時
@@ -19,7 +19,10 @@ export function useGame(id, {
   const { title, subtitle, mascot, color } = findGame(id)
   const game = { code: id.toUpperCase(), title, subtitle, mascot, theme: color, ...info }
 
-  const difficulty = ref(initial)
+  // 記住上次玩的難度
+  const levelKey = `brain-play-${id}-level`
+  const lastLevel = readText(levelKey)
+  const difficulty = ref(difficulties.some(item => item.id === lastLevel) ? lastLevel : initial)
   const level = computed(() => difficulties.find(item => item.id === difficulty.value))
   const state = ref('ready') // ready | playing | won | lost
   const action = ref('peek')
@@ -53,6 +56,7 @@ export function useGame(id, {
   // 開始一局
   function begin(newAction, text, { startTimer = true } = {}) {
     enter('playing')
+    saveText(levelKey, difficulty.value)
     if (startTimer) timer?.start()
     say(newAction, text)
   }
