@@ -6,7 +6,9 @@
 .slot.outline { stroke:#fbf4e6; stroke-width:.1; }
 .piece { stroke:#fff; stroke-width:.12; stroke-linejoin:round; cursor:grab; filter:drop-shadow(0 .12px .12px #0003); transition:filter .15s; }
 .piece:active { cursor:grabbing; filter:drop-shadow(0 .3px .3px #0004); }
-.piece.placed { cursor:default; filter:none; animation:snapIn .25s ease-out; transform-box:fill-box; transform-origin:center; }
+.piece.placed.movable { cursor:grab; }
+.piece.placed:not(.movable) { cursor:default; }
+.piece.placed { filter:none; animation:snapIn .25s ease-out; transform-box:fill-box; transform-origin:center; }
 @keyframes snapIn { from { transform:scale(1.08); } to { transform:none; } }
 .rotate-note { display:flex; align-items:center; gap:4px; color:var(--ink-soft); font-size:.82rem; white-space:nowrap; }
 
