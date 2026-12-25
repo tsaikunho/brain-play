@@ -2,13 +2,14 @@
 // G22 散步探險隊：真的走路會前進，沿路遇見躲躲獸和寶物。
 // 不是一局一局的遊戲，所以沒有用 GameShell；旅程的計算在 journey.js。
 import { computed, onUnmounted, reactive, ref } from 'vue'
-import { Anchor, ArrowLeft, Bell, Cherry, Clover, Coins, Compass, Crown, Feather, Footprints, Gem, HelpCircle, KeyRound, Leaf, Lock, Map as MapIcon, NotebookPen, Pause, Shell, Sparkles, Telescope, Volume2, VolumeX, X } from 'lucide-vue-next'
+import { Anchor, ArrowLeft, Bell, Cherry, Clover, Coins, Compass, Crown, Feather, Footprints, Gem, HelpCircle, KeyRound, Leaf, Lock, LockKeyhole, Map as MapIcon, NotebookPen, Pause, Shell, Sparkles, Telescope, Volume2, VolumeX, X } from 'lucide-vue-next'
 import { homeUrl, stickersUrl } from '../../shared/games'
 import { useKeydown } from '../../shared/input'
 import { getMascot } from '../../shared/mascot'
 import { earnStars } from '../../shared/rewards'
 import { play, soundOn, toggleSound } from '../../shared/sound'
 import { readText, saveText } from '../../shared/storage'
+import PocketLock from './PocketLock.vue'
 import { art } from './art'
 import { BEST_FRIEND, befriend, critters, findCritter, findTreasure, isOpen, loadJourney, MAX_DAY, MAX_QUEUE, regions, saveJourney, takeTreasure, treasures, walk } from './journey'
 import { startSensor } from './pedometer'
@@ -23,6 +24,7 @@ const guide = getMascot('lele-dragon-explorer').images
 const journey = reactive(loadJourney())
 const message = ref(journey.total ? '歡迎回來！今天想去哪裡散步呢？' : '按「開始走路」，帶著手機一起出發吧！')
 const walking = ref(false)
+const pocket = ref(false) // 口袋模式
 const tab = ref('friends')
 const dialog = ref('') // '' | 'help' | 'steps' | 'meet' | 'treasure' | 'card'
 const typed = ref('')
@@ -86,12 +88,18 @@ function stopWalking() {
   lock?.release().catch(() => {})
   lock = null
   walking.value = false
+  pocket.value = false
   save()
 }
 function toggleWalking() {
   if (!walking.value) return startWalking()
   stopWalking()
   message.value = `休息一下！今天走了 ${journey.steps} 步，真棒！`
+}
+function unlock() {
+  if (!pocket.value) return
+  pocket.value = false
+  message.value = journey.queue.length ? `解鎖了！有 ${journey.queue.length} 個發現，停下來看看吧！` : `解鎖了！今天走了 ${journey.steps} 步。`
 }
 let hidden = false
 function onVisibility() {
@@ -234,6 +242,7 @@ save()
       <button class="pill-button pill-large" :class="walking ? 'pill-blue' : 'pill-yellow'" @click="toggleWalking">
         <component :is="walking ? Pause : Footprints" :size="22" /> {{ walking ? '休息一下' : '開始走路' }}
       </button>
+      <button v-if="walking" class="pill-button pocket-button" @click="pocket = true"><LockKeyhole :size="18" /> 口袋模式</button>
       <button class="pill-button pill-green" @click="openSteps"><NotebookPen :size="18" /> 補登步數</button>
     </div>
 
@@ -292,6 +301,8 @@ save()
       </div>
     </section>
 
+    <PocketLock v-if="pocket" :steps="journey.steps" :finds="journey.queue.length" @unlock="unlock" />
+
     <div v-if="dialog" class="modal-backdrop" @click.self="dialog !== 'meet' && close()">
       <section class="help-modal walk-modal" role="dialog" aria-modal="true" :aria-label="{ help: '遊戲說明', steps: '補登步數', meet: '遇見躲躲獸', treasure: '發現寶物', card: '躲躲獸介紹' }[dialog]">
         <button class="round-button modal-close" aria-label="關閉" @click="close"><X :size="20" /></button>
@@ -300,7 +311,7 @@ save()
           <h2>一起去散步！</h2>
           <p class="safety">走路時眼睛看前面！要看手機，先停在安全的地方。過馬路和騎車時不要玩，小朋友請和大人一起出門。</p>
           <ol>
-            <li>按「開始走路」，拿著手機或放進口袋走，畫面要保持開著。</li>
+            <li>按「開始走路」，拿著手機走，畫面要保持開著。要放進口袋時，先按「口袋模式」鎖住按鈕，按住鎖頭就能解開。</li>
             <li>走一段路就會有發現，手機會發出聲音或震動（聲音要先打開，有些手機不會震動）。發現不會跑掉，回家再看也可以。</li>
             <li>「沙沙沙」是躲躲獸，答對動腦小題就能交朋友，越稀有要答對越多題。</li>
             <li>「亮晶晶」是寶物。重複的寶物會變成樹果，可以幫你刪掉錯的答案。</li>
