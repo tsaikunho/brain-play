@@ -21,6 +21,7 @@ export const games = [
   { id: 'g18', title: '火箭聽口令', subtitle: '口令一直變，看清楚再發射！', mascot: 'congcong-bear', color: 'purple' },
   { id: 'g19', title: '程式青蛙', subtitle: '排好指令，幫青蛙過河！', mascot: 'lele-dragon', color: 'green' },
   { id: 'g20', title: '鍵盤探險家', subtitle: '看字、補字、記住字，手指動起來！', mascot: 'mimi-cat', color: 'yellow' },
+  { id: 'g21', title: '幾A幾B', subtitle: '看線索推理，破解神祕密碼！', mascot: 'tiantian-rabbit', color: 'coral' },
 ]
 
 export const findGame = id => games.find(game => game.id === String(id).toLowerCase())
