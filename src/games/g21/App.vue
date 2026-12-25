@@ -1,12 +1,14 @@
 <script setup>
 import { computed, nextTick, ref, shallowRef } from 'vue'
-import { Delete, Pencil, Search } from 'lucide-vue-next'
+import { Delete, GraduationCap, Pencil, Search } from 'lucide-vue-next'
 import GameShell from '../../shared/components/GameShell.vue'
 import HintButton from '../../shared/components/HintButton.vue'
 import { useDaily } from '../../shared/daily'
 import { useGame } from '../../shared/useGame'
 import { useKeydown } from '../../shared/input'
 import { play } from '../../shared/sound'
+import { readText, saveText } from '../../shared/storage'
+import Lesson from './Lesson.vue'
 import { allCodes, compare, findConflict, findHint, fits, makeSecret } from './ab'
 
 const HINTS = 3
@@ -31,6 +33,7 @@ const session = useGame('g21', {
     '猜出藏起來的密碼，每個數字都不重複，0 也可以放在第一格。',
     'A：數字對、位置也對。B：數字對，但位置不對。例如密碼 123，猜 135 會得到 1A1B。',
     '「可能答案」會告訴你還剩幾種，猜得越聰明，減少得越快！',
+    '分不清 A 和 B 時，按「教學」看例子，還能自己試算。',
     '按「記號」再點數字，可以記下「沒有」或「一定有」，幫自己整理線索。',
     '簡單、普通、困難分別在 5、7、8 次以內猜中多一顆星，沒用提示再多一顆。今日挑戰每用一次提示多算一次。',
   ],
@@ -51,6 +54,8 @@ const hints = ref(HINTS)
 const warned = ref('') // 已經提醒過的猜測，再按一次就照樣送出
 const conflict = ref(-1)
 const review = ref(false)
+const LESSON_KEY = 'brain-play-g21-lesson'
+const lesson = ref(false) // 是否正在看 A、B 教學
 
 const playing = computed(() => state.value === 'playing')
 const full = computed(() => slots.value.every(v => v !== null))
@@ -88,6 +93,11 @@ function startGame() {
   load()
   helpOpen = false
   begin('cheer', '還沒有線索，先隨便猜一組看看吧！')
+  if (!readText(LESSON_KEY)) lesson.value = true // 第一次玩先看教學
+}
+function closeLesson() {
+  lesson.value = false
+  saveText(LESSON_KEY, 'done')
 }
 function resetToReady() {
   load()
@@ -184,7 +194,7 @@ function useHint() {
 }
 
 function onKeydown(event) {
-  if (!playing.value || helpOpen || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return
+  if (!playing.value || helpOpen || lesson.value || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return
   // 用按鍵位置判斷，開著中文輸入法也能輸入；數字鍵盤關閉 NumLock 時是方向鍵，不處理
   const digit = event.code.match(/^(?:Digit|Numpad)(\d)$/)?.[1]
   if (digit && (/^\d$/.test(event.key) || event.key === 'Process')) {
@@ -252,15 +262,20 @@ resetToReady()
         </template>
       </div>
     </template>
+    <template #title-actions>
+      <button class="pill-button pill-blue" @click="lesson = true">A、B 教學</button>
+    </template>
     <template #result-actions>
       <button class="pill-button pill-green" @click="showReview(true)">看線索</button>
     </template>
     <template #tip-actions>
+      <button class="chip-button" aria-label="A、B 教學" @click="lesson = true"><GraduationCap :size="18" /> 教學</button>
       <button class="chip-button mark-button" :class="{ on: marking }" :aria-pressed="marking" :disabled="!playing" @click="marking = !marking"><Pencil :size="18" /> 記號</button>
       <button class="chip-button" :disabled="!playing" @click="eraseLast"><Delete :size="18" /> 刪除</button>
       <HintButton :count="hints" :disabled="!playing" @click="useHint" />
     </template>
   </GameShell>
+  <Lesson v-if="lesson" @close="closeLesson" />
 </template>
 
 <style lang="scss" src="./style.scss"></style>

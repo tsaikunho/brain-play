@@ -37,9 +37,40 @@
 .review-bar { display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
 .review-bar p { margin:0; }
 
+/* 四個按鈕和說明文字放不進同一行，說明文字獨佔一行 */
+.play-card:has(.ab-wrap) .tip-row { flex-direction:column; align-items:center; gap:6px; }
+
+/* A、B 教學 */
+.ab-lesson { text-align:center; }
+.ab-lesson h2 { margin:0 34px 14px; font-size:1.45rem; }
+.ab-lesson p { margin:0; }
+.lesson-board { display:grid; grid-template-columns:auto repeat(3,58px); justify-content:center; align-items:center; gap:12px 10px; margin-right:24px; }
+.lesson-label { color:#7a6350; font-size:.95rem; }
+.lesson-tile { position:relative; height:58px; border:3px solid #e6d6c1; border-radius:14px; background:#fffdf8; font-size:1.9rem; line-height:52px; }
+.lesson-tile.a { border-color:#3f8a35; background:#e3f5da; }
+.lesson-tile.b { border-color:#c2610c; background:#ffe9d2; }
+.lesson-tile.none { opacity:.5; }
+.lesson-tile i { position:absolute; right:-9px; bottom:-9px; width:25px; height:25px; border-radius:50%; background:#777; color:#fff; font-size:.9rem; font-style:normal; line-height:25px; }
+.lesson-tile.a i { background:#3f8a35; }
+.lesson-tile.b i { background:#c2610c; }
+.lesson-answer { display:flex; justify-content:center; gap:5px; padding-top:18px; }
+.lesson-answer i { padding:4px 11px; border-radius:10px; color:#fff; font-size:1.3rem; font-style:normal; }
+.lesson-options { display:flex; justify-content:center; gap:10px; padding-top:18px; }
+.lesson-options button { padding:7px 14px; border:3px solid #e6d6c1; border-radius:12px; background:#fff; color:var(--ink); font-size:1.15rem; }
+.lesson-options button:disabled { opacity:.5; }
+.lesson-options .right:disabled { border-color:#3f8a35; background:#e3f5da; opacity:1; }
+.lesson-options .wrong { border-color:#ef6b61; background:#fff0ee; animation:shake .3s; }
+.ab-lesson .lesson-text { min-height:5em; padding:14px 4px 6px; line-height:1.6; }
+.lesson-actions { display:flex; justify-content:center; gap:10px; }
+.lesson-actions .pill-button { margin:0; }
+.lesson-actions .pill-button:disabled { opacity:.45; }
+.lesson-dots { display:flex; justify-content:center; gap:7px; padding-top:14px; }
+.lesson-dots i { width:9px; height:9px; border-radius:50%; background:#e2d2bd; }
+.lesson-dots .on { background:#e0664d; }
+
 @media (max-width:480px) {
-  /* 三個按鈕放不下，說明文字獨佔一行 */
-  .play-card:has(.ab-wrap) .tip-row { flex-direction:column; align-items:center; gap:6px; }
+  .play-card:has(.ab-wrap) .chip-button { gap:3px; padding:6px 7px; }
+  .play-card:has(.ab-wrap) .tip-actions { gap:4px; }
   .ab-wrap { gap:8px; }
   .clue-list { gap:4px 5px; }
   .clue { height:29px; gap:3px; padding:0 3px; }
