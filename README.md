@@ -39,6 +39,8 @@ src/shared/             共用檔案
 1. 在 `src/shared/games.js` 加一筆資料。
 2. 建立 `src/games/<id>/App.vue` 與 `style.scss`，用 `useGame()` 取得流程，畫面放進 `GameShell` 的 `#board`。
 
+今日挑戰：`useDaily()` 的回傳值交給 `GameShell` 的 `:daily`，出題都用 `daily.random`（不要用 `Math.random`），過關時呼叫 `saveDaily(成績)`。
+
 過關的星星由 `GameShell` 統一發放：`result.stars` 有值就用它，沒有則過關 2 顆、破紀錄 3 顆。
 
 最佳紀錄、星星與貼紙存在瀏覽器 LocalStorage，不會上傳。

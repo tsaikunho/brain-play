@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { Eraser, Pencil, BookOpen } from 'lucide-vue-next'
 import GameShell from '../../shared/components/GameShell.vue'
 import HintButton from '../../shared/components/HintButton.vue'
+import { useDaily } from '../../shared/daily'
 import { useGame } from '../../shared/useGame'
 import { useKeydown } from '../../shared/input'
 import { makeSudoku } from './sudoku'
@@ -18,6 +19,7 @@ const info = {
     '每一橫列、每一直行、每一個粗框宮格裡，數字都不能重複。',
     '填錯會記一次錯誤，錯 3 次就要重新挑戰。',
     '卡住時可以用「提示」，把所有空格填滿就過關！',
+    '沒有填錯得三顆星，錯一次得兩顆。今日挑戰每用一次提示加 10 秒。',
   ],
 }
 
@@ -34,7 +36,9 @@ const session = useGame('g06', {
   difficulties,
   lowerIsBetter: true,
 })
-const { level, state, timer, best, isBest, say, record, ready, begin, end } = session
+const { difficulty, level, state, timer, best, isBest, say, record, ready, begin, end } = session
+const daily = useDaily('g06', difficulty, { unit: '秒' })
+const { random, saveDaily } = daily
 
 const size = computed(() => level.value.size)
 const board = ref([])
@@ -68,7 +72,7 @@ const counts = computed(() => {
 const selectedValue = computed(() => board.value[selected.value] || 0)
 
 function load() {
-  const { puzzle, solution: answer, boxOf, rowOf, colOf } = makeSudoku(size.value, level.value.br, level.value.bc, level.value.givens)
+  const { puzzle, solution: answer, boxOf, rowOf, colOf } = makeSudoku(size.value, level.value.br, level.value.bc, level.value.givens, random)
   board.value = [...puzzle]
   givenMask.value = puzzle.map(Boolean)
   solution.value = answer
@@ -135,6 +139,7 @@ function useHint() {
 
 function win() {
   record(timer.seconds.value)
+  if (daily.isDaily.value) saveDaily(timer.seconds.value + (HINTS - hints.value) * 10)
   selected.value = -1
   end(true, `完成了！只花了 ${formatTime(timer.seconds.value)}！`)
 }
@@ -184,7 +189,7 @@ resetToReady()
 
 <template>
   <GameShell
-    :session="session" :stats="stats" :progress="progress" :result="result" :dirty="placed > 0 || mistakes > 0"
+    :session="session" :daily="daily" :stats="stats" :progress="progress" :result="result" :dirty="placed > 0 || mistakes > 0"
     @start="startGame" @reset="resetToReady"
   >
     <template #board>

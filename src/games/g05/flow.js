@@ -11,17 +11,17 @@ function neighbours(index, n) {
 }
 
 // 蛇形路徑 + 隨機 backbite，打亂路徑形狀
-function randomHamiltonPath(n) {
+function randomHamiltonPath(n, random) {
   let path = []
   for (let r = 0; r < n; r++) {
     for (let c = 0; c < n; c++) path.push(r * n + (r % 2 ? n - 1 - c : c))
   }
   const steps = n * n * 40
   for (let s = 0; s < steps; s++) {
-    if (Math.random() < 0.5) path.reverse()
+    if (random() < 0.5) path.reverse()
     const head = path[0]
     const options = neighbours(head, n).filter(v => v !== path[1])
-    const u = options[Math.floor(Math.random() * options.length)]
+    const u = options[Math.floor(random() * options.length)]
     const i = path.indexOf(u)
     path = [...path.slice(0, i).reverse(), ...path.slice(i)]
   }
@@ -32,13 +32,13 @@ function adjacent(a, b, n) {
   return neighbours(a, n).includes(b)
 }
 
-export function makePuzzle(n, colors) {
+export function makePuzzle(n, colors, random = Math.random) {
   for (let attempt = 0; attempt < 200; attempt++) {
-    const path = randomHamiltonPath(n)
+    const path = randomHamiltonPath(n, random)
     // 隨機切成 colors 段，每段至少 3 格
     const total = path.length
     const lengths = Array(colors).fill(3)
-    for (let left = total - colors * 3; left > 0; left--) lengths[Math.floor(Math.random() * colors)]++
+    for (let left = total - colors * 3; left > 0; left--) lengths[Math.floor(random() * colors)]++
     let start = 0
     const segments = lengths.map(len => {
       const seg = path.slice(start, start + len)

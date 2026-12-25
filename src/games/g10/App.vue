@@ -4,11 +4,12 @@ import { Gem, Crown, Map as MapIcon, Compass } from 'lucide-vue-next'
 import GameShell from '../../shared/components/GameShell.vue'
 import HintButton from '../../shared/components/HintButton.vue'
 import ArrowPad from '../../shared/components/ArrowPad.vue'
+import { useDaily } from '../../shared/daily'
 import { useGame } from '../../shared/useGame'
 import { useDirections } from '../../shared/input'
 import { getMascot } from '../../shared/mascot'
 import { formatTime } from '../../shared/timer'
-import { pick, shuffle } from '../../shared/random'
+import { pick, randInt, shuffle } from '../../shared/random'
 import { play } from '../../shared/sound'
 
 const { images: mascot } = getMascot('lele-dragon-explorer')
@@ -22,6 +23,7 @@ const info = {
     '先把迷宮裡所有的寶石都撿起來。',
     '寶石收齊後，右下角的寶藏就會打開，走過去就過關！',
     '要在時間內完成喔！迷路時可以按「提示」看看路線。',
+    '剩下一半以上的時間得三顆星，四分之一以上得兩顆。今日挑戰每用一次提示加 10 秒。',
   ],
 }
 
@@ -30,6 +32,7 @@ const difficulties = [
   { id: 'normal', label: '普通', description: '3 顆寶石', detail: '11×11・120 秒', n: 11, gems: 3, time: 120 },
   { id: 'hard', label: '困難', description: '4 顆寶石', detail: '14×14・150 秒', n: 14, gems: 4, time: 150 },
 ]
+const HINTS = 2
 const DIRS = { up: [-1, 0, 0, 2], right: [0, 1, 1, 3], down: [1, 0, 2, 0], left: [0, -1, 3, 1] } // dr, dc, 牆, 對面牆
 
 const session = useGame('g10', {
@@ -38,7 +41,9 @@ const session = useGame('g10', {
   onTimeout: lose,
   lowerIsBetter: true,
 })
-const { level, state, timer, best, isBest, say, record, ready, begin, end } = session
+const { difficulty, level, state, timer, best, isBest, say, record, ready, begin, end } = session
+const daily = useDaily('g10', difficulty, { unit: '秒' })
+const { random, saveDaily } = daily
 
 const n = computed(() => level.value.n)
 const walls = ref([]) // 每格 [上, 右, 下, 左] 是否有牆
@@ -47,7 +52,7 @@ const gems = ref([])
 const visited = ref(new Set())
 const hintPath = ref(new Set())
 const moves = ref(0)
-const hints = ref(2)
+const hints = ref(HINTS)
 const bumped = ref(false)
 let hintTimer = null
 let lastBump = 0
@@ -80,7 +85,7 @@ function makeMaze(size) {
       .map(([dr, dc, wall, opp]) => ({ next: (r + dr) * size + (c + dc), ok: r + dr >= 0 && r + dr < size && c + dc >= 0 && c + dc < size, wall, opp }))
       .filter(o => o.ok && !seen.has(o.next))
     if (!options.length) { stack.pop(); continue }
-    const o = pick(options)
+    const o = pick(options, random)
     w[cell][o.wall] = false
     w[o.next][o.opp] = false
     seen.add(o.next)
@@ -109,10 +114,10 @@ function setupMaze() {
   // 寶石放在離起點較遠的死路，比較有探險感
   const dist = bfs(0)
   const deadEnds = [...dist.keys()].filter(c => c !== 0 && c !== exit.value && neighbours(c).length === 1)
-  const far = shuffle(deadEnds).sort((a, b) => b % n.value + Math.floor(b / n.value) - (a % n.value + Math.floor(a / n.value)))
-  const spots = shuffle(far.slice(0, level.value.gems * 2)).slice(0, level.value.gems)
+  const far = shuffle(deadEnds, random).sort((a, b) => b % n.value + Math.floor(b / n.value) - (a % n.value + Math.floor(a / n.value)))
+  const spots = shuffle(far.slice(0, level.value.gems * 2), random).slice(0, level.value.gems)
   while (spots.length < level.value.gems) {
-    const c = Math.floor(Math.random() * (exit.value - 1)) + 1
+    const c = randInt(1, exit.value - 1, random)
     if (!spots.includes(c)) spots.push(c)
   }
   gems.value = spots.map(cell => ({ cell, taken: false }))
@@ -125,7 +130,7 @@ function startGame() {
   clearTimeout(hintTimer)
   setupMaze()
   moves.value = 0
-  hints.value = 2
+  hints.value = HINTS
   begin('cheer', `出發！先找到 ${level.value.gems} 顆寶石吧！`)
 }
 
@@ -178,6 +183,7 @@ function useHint() {
 
 function win() {
   record(timer.seconds.value)
+  if (daily.isDaily.value) saveDaily(timer.seconds.value + (HINTS - hints.value) * 10)
   end(true, '找到寶藏了！探險成功！')
 }
 function lose() {
@@ -202,7 +208,7 @@ resetToReady()
 
 <template>
   <GameShell
-    :session="session" :stats="stats" :progress="progress" :result="result" :dirty="moves > 0"
+    :session="session" :daily="daily" :stats="stats" :progress="progress" :result="result" :dirty="moves > 0"
     @start="startGame" @reset="resetToReady"
   >
     <template #board>

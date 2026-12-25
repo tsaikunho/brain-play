@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { Plus, Minus, X, Divide, Timer } from 'lucide-vue-next'
 import GameShell from '../../shared/components/GameShell.vue'
+import { useDaily } from '../../shared/daily'
 import { useGame } from '../../shared/useGame'
 import { useKeydown } from '../../shared/input'
 import { pick, randInt, shuffle } from '../../shared/random'
@@ -16,6 +17,7 @@ const info = {
     '也可以用鍵盤 1、2、3、4 選答案。',
     '答對越多越好；連續答對會有加分，答錯會扣 3 秒。',
     '時間結束時，答對題數達到目標就挑戰成功！',
+    '過關時全部答對得三顆星，錯 2 題以內得兩顆。',
   ],
 }
 
@@ -30,7 +32,9 @@ const session = useGame('g11', {
   difficulties,
   onTimeout: finish,
 })
-const { level, state, timer, best, isBest, say, record, ready, begin, end } = session
+const { difficulty, level, state, timer, best, isBest, say, record, ready, begin, end } = session
+const daily = useDaily('g11', difficulty, { unit: '分', higherIsBetter: true })
+const { random, saveDaily } = daily
 
 const question = ref({ text: '? + ? = ?', answer: 0, options: [1, 2, 3, 4] })
 const correct = ref(0)
@@ -56,18 +60,18 @@ const result = computed(() => ({
 
 function makeQuestion() {
   const { ops, max } = level.value
-  const op = pick(ops)
+  const op = pick(ops, random)
   let a, b, answer
-  if (op === '+') { answer = randInt(2, max); a = randInt(1, answer - 1); b = answer - a }
-  if (op === '-') { a = randInt(2, max); b = randInt(1, a); answer = a - b }
-  if (op === '×') { const top = max <= 50 ? 5 : 9; a = randInt(2, top); b = randInt(2, 9); answer = a * b }
-  if (op === '÷') { b = randInt(2, 9); answer = randInt(2, 9); a = b * answer }
+  if (op === '+') { answer = randInt(2, max, random); a = randInt(1, answer - 1, random); b = answer - a }
+  if (op === '-') { a = randInt(2, max, random); b = randInt(1, a, random); answer = a - b }
+  if (op === '×') { const top = max <= 50 ? 5 : 9; a = randInt(2, top, random); b = randInt(2, 9, random); answer = a * b }
+  if (op === '÷') { b = randInt(2, 9, random); answer = randInt(2, 9, random); a = b * answer }
   const options = new Set([answer])
   while (options.size < 4) {
-    const delta = randInt(1, Math.max(3, Math.round(answer * 0.25))) * (Math.random() < 0.5 ? -1 : 1)
+    const delta = randInt(1, Math.max(3, Math.round(answer * 0.25)), random) * (random() < 0.5 ? -1 : 1)
     if (answer + delta >= 0) options.add(answer + delta)
   }
-  question.value = { text: `${a} ${op} ${b} = ?`, answer, options: shuffle([...options]) }
+  question.value = { text: `${a} ${op} ${b} = ?`, answer, options: shuffle([...options], random) }
 }
 
 function startGame() {
@@ -110,8 +114,10 @@ function choose(index) {
 
 function finish() {
   record(score.value)
-  if (correct.value >= level.value.goal) end(true, `時間到！答對 ${correct.value} 題，你是速算小高手！`)
-  else end(false, '時間到了！多練習幾次，一定會越來越快！')
+  if (correct.value >= level.value.goal) {
+    if (daily.isDaily.value) saveDaily(score.value)
+    end(true, `時間到！答對 ${correct.value} 題，你是速算小高手！`)
+  } else end(false, '時間到了！多練習幾次，一定會越來越快！')
 }
 
 function onKeydown(event) {
@@ -132,7 +138,7 @@ resetToReady()
 
 <template>
   <GameShell
-    :session="session" :stats="stats" :progress="progress" :result="result" :dirty="correct + wrong > 0"
+    :session="session" :daily="daily" :stats="stats" :progress="progress" :result="result" :dirty="correct + wrong > 0"
     :chip="streak >= 3 ? `連對 x${streak}` : ''"
     @start="startGame" @reset="resetToReady"
   >

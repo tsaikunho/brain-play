@@ -3,6 +3,7 @@
 // 各遊戲只需提供棋盤（slot）與遊戲邏輯；標題、角色與配色由 shared/games.js 決定。
 import { computed, onMounted, ref, watch } from 'vue'
 import { ArrowLeft, RotateCcw, Volume2, VolumeX, HelpCircle, X } from 'lucide-vue-next'
+import DailyButton from './DailyButton.vue'
 import { getMascot, preloadMascot } from '../mascot'
 import { homeUrl, stickersUrl } from '../games'
 import { useKeydown } from '../input'
@@ -16,6 +17,7 @@ const props = defineProps({
   result: { type: Object, default: () => ({}) }, // { title, text, items:[{label,value}], stars, badge, again }
   chip: { type: String, default: '' },
   dirty: { type: Boolean, default: false }, // 遊戲中已有操作，離開前需確認
+  daily: { type: Object, default: null }, // useDaily() 的回傳值；有給就會加上「今日挑戰」
   hideResult: { type: Boolean, default: false }, // 結束後想讓玩家看棋盤時，先收起結算視窗
 })
 const emit = defineEmits(['start', 'reset'])
@@ -34,21 +36,33 @@ function setHelp(value) {
   showHelp.value = value
   toggleHelp(value)
 }
+// 每日挑戰：開始前先切換亂數，再請遊戲出題
+const isDaily = computed(() => Boolean(props.daily?.isDaily.value))
+const dailyDone = computed(() => (props.daily?.dailyBest.value === undefined ? '' : `${props.daily.dailyBest.value} ${props.daily.unit}`))
+function start(today = false) {
+  props.daily?.openDaily(today)
+  emit('start')
+}
+function reset() {
+  props.daily?.openDaily(false)
+  emit('reset')
+}
+const resultText = computed(() => (isDaily.value && won.value ? `今日挑戰 ${props.daily.dailyScore.value} ${props.daily.unit}，今天最佳 ${dailyDone.value}！` : props.result.text))
 // 遊戲中已有操作時，先確認再離開
 const confirmLeave = text => state.value !== 'playing' || !props.dirty || window.confirm(text)
 
 function chooseDifficulty(id) {
   if (id === difficulty.value || !confirmLeave('更改難度會重新開始目前遊戲，確定嗎？')) return
   difficulty.value = id
-  emit('reset')
+  reset()
 }
 // 遊戲中先回到難度選擇；已在難度選擇時回到首頁
 function goBack() {
   if (state.value === 'ready') location.assign(homeUrl)
-  else if (confirmLeave('返回難度選擇會結束目前遊戲，確定嗎？')) emit('reset')
+  else if (confirmLeave('返回難度選擇會結束目前遊戲，確定嗎？')) reset()
 }
 function restart() {
-  if (confirmLeave('要重新開始這一局嗎？')) emit('start')
+  if (confirmLeave('要重新開始這一局嗎？')) start()
 }
 function onKeydown(event) {
   if (event.key === 'Escape' && showHelp.value) setHelp(false)
@@ -79,8 +93,9 @@ onMounted(() => preloadMascot(game.mascot))
         </div>
 
         <div class="title-actions">
-          <button class="pill-button pill-yellow pill-large" @click="emit('start')">{{ state === 'ready' ? '開始遊戲' : '重新開始' }}</button>
+          <button class="pill-button pill-yellow pill-large" @click="start()">{{ state === 'ready' ? '開始遊戲' : '重新開始' }}</button>
           <button class="pill-button pill-green" @click="setHelp(true)">遊戲說明</button>
+          <DailyButton v-if="daily && state === 'ready'" :done="dailyDone" @click="start(true)" />
           <slot name="title-actions" />
         </div>
       </div>
@@ -108,7 +123,7 @@ onMounted(() => preloadMascot(game.mascot))
     <section class="game-panel">
       <header class="game-header">
         <button class="round-button" :aria-label="state === 'ready' ? '返回首頁' : '返回難度選擇'" @click="goBack"><ArrowLeft :size="22" /></button>
-        <h2 class="game-name">{{ game.code }} {{ game.title }}</h2>
+        <h2 class="game-name">{{ isDaily ? '今日挑戰' : game.code }} {{ game.title }}</h2>
         <div class="header-actions">
           <button class="round-button" aria-label="遊戲說明" @click="setHelp(true)"><HelpCircle :size="20" /></button>
           <button class="round-button" :aria-label="soundOn ? '關閉音效' : '開啟音效'" @click="toggleSound"><Volume2 v-if="soundOn" :size="20" /><VolumeX v-else :size="20" /></button>
@@ -143,14 +158,14 @@ onMounted(() => preloadMascot(game.mascot))
               <img class="overlay-mascot" :src="mascot.peek.src" :alt="mascot.peek.alt" />
               <h3 class="ribbon ribbon-blue">準備好了嗎？</h3>
               <p>{{ game.readyText }}</p>
-              <button class="pill-button pill-yellow" @click="emit('start')">開始遊戲</button>
+              <button class="pill-button pill-yellow" @click="start()">開始遊戲</button>
             </div>
           </div>
           <div v-else-if="(state === 'won' || state === 'lost') && !hideResult" class="board-overlay">
             <div class="overlay-card">
               <img class="overlay-mascot" :src="won ? mascot.win.src : mascot.lose.src" :alt="won ? mascot.win.alt : mascot.lose.alt" />
               <h3 class="ribbon" :class="won ? 'ribbon-red' : 'ribbon-blue'">{{ result.title || (won ? '太棒了！' : '再試一次！') }}</h3>
-              <p v-if="result.text">{{ result.text }}</p>
+              <p v-if="resultText">{{ resultText }}</p>
               <p v-if="stars !== undefined" class="result-stars" :aria-label="`${stars} 顆星`">
                 <span v-for="n in 3" :key="n" :class="{ off: n > stars }">★</span>
               </p>
@@ -160,7 +175,7 @@ onMounted(() => preloadMascot(game.mascot))
               </div>
               <a v-if="reward" class="reward-link" :href="stickersUrl">得到 {{ reward.gained + reward.bonus }} 顆星星{{ reward.bonus ? `（今天首次過關 +${reward.bonus}）` : '' }}<br />共 {{ reward.stars }} 顆，去換貼紙 →</a>
               <div class="overlay-actions">
-                <button class="pill-button pill-yellow" @click="emit('start')">{{ result.again || '再玩一次' }}</button>
+                <button class="pill-button pill-yellow" @click="start()">{{ isDaily ? '玩新的一局' : result.again || '再玩一次' }}</button>
                 <slot name="result-actions" />
                 <a class="pill-button pill-blue" :href="homeUrl">返回首頁</a>
               </div>

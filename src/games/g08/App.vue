@@ -3,6 +3,8 @@ import { computed, ref } from 'vue'
 import { Shapes, Triangle, Square, RotateCw, Diamond } from 'lucide-vue-next'
 import GameShell from '../../shared/components/GameShell.vue'
 import HintButton from '../../shared/components/HintButton.vue'
+import { useDaily } from '../../shared/daily'
+import { randInt } from '../../shared/random'
 import { useGame } from '../../shared/useGame'
 import { FIGURES, buildFigure, rotate, matches, bbox } from './tangram'
 import { formatTime } from '../../shared/timer'
@@ -17,6 +19,7 @@ const info = {
     '點一下拼板（不拖曳）可以把它轉 90 度。',
     '位置和方向都對了，拼板就會自動卡進去。',
     '7 片全部放好就完成！卡關時可以按「提示」。',
+    '每用一次提示少一顆星。今日挑戰每用一次提示加 10 秒。',
   ],
 }
 
@@ -37,12 +40,15 @@ const session = useGame('g08', {
   lowerIsBetter: true,
   bestSuffix: () => `-${figureIndex.value % FIGURES.length}`,
 })
-const { level, state, timer, isBest, say, record, ready, begin, end } = session
+const { difficulty, level, state, timer, isBest, say, record, ready, begin, end } = session
+const daily = useDaily('g08', difficulty, { unit: '秒' })
+const { random, saveDaily } = daily
 
+const HINTS = 2
 const slots = ref([])
 const pieces = ref([])
 const moves = ref(0)
-const hints = ref(2)
+const hints = ref(HINTS)
 const svgRef = ref(null)
 let drag = null
 
@@ -58,7 +64,7 @@ const progress = computed(() => Math.round((placedCount.value / 7) * 100))
 const result = computed(() => ({
   title: '拼好了！',
   text: `完成「${figure.value.name}」！`,
-  stars: Math.max(1, 3 - (2 - hints.value)),
+  stars: Math.max(1, 3 - (HINTS - hints.value)),
   badge: isBest.value ? '最快紀錄！' : '',
   items: [{ label: '時間', value: formatTime(timer.seconds.value) }, { label: '步數', value: moves.value }],
   again: '下一關',
@@ -89,7 +95,7 @@ function setup() {
   slots.value = buildFigure(figure.value, ...TARGET)
   const list = slots.value.map(slot => ({
     id: slot.id, type: slot.type, color: slot.color, base: slot.local,
-    rot: level.value.rotate ? 1 + Math.floor(Math.random() * 3) : 0,
+    rot: level.value.rotate ? randInt(1, 3, random) : 0,
     x: 0, y: 0, placed: false, slot: -1,
   }))
   // Q 是正方形，轉幾次都一樣；其餘拼板至少要轉一次才算有挑戰
@@ -98,10 +104,11 @@ function setup() {
 }
 
 function startGame() {
-  if (state.value === 'won') figureIndex.value += 1
+  if (daily.isDaily.value) figureIndex.value = randInt(0, FIGURES.length - 1, random)
+  else if (state.value === 'won') figureIndex.value += 1
   setup()
   moves.value = 0
-  hints.value = 2
+  hints.value = HINTS
   begin('cheer', `這次要拼「${figure.value.name}」！把拼板拖到左邊吧！`)
 }
 
@@ -179,6 +186,7 @@ function useHint() {
 
 function win() {
   record(timer.seconds.value)
+  if (daily.isDaily.value) saveDaily(timer.seconds.value + (HINTS - hints.value) * 10)
   end(true, `「${figure.value.name}」拼好了！你好厲害！`)
 }
 
@@ -193,7 +201,7 @@ resetToReady()
 
 <template>
   <GameShell
-    :session="session" :stats="stats" :progress="progress" :result="result" :dirty="moves > 0"
+    :session="session" :daily="daily" :stats="stats" :progress="progress" :result="result" :dirty="moves > 0"
     @start="startGame" @reset="resetToReady"
   >
     <template #board>

@@ -2,8 +2,9 @@
 import { computed, onUnmounted, ref } from 'vue'
 import { Star, Coins, Bomb, Timer, Zap } from 'lucide-vue-next'
 import GameShell from '../../shared/components/GameShell.vue'
+import { useDaily } from '../../shared/daily'
 import { useGame } from '../../shared/useGame'
-import { pick, randInt } from '../../shared/random'
+import { shuffle } from '../../shared/random'
 import { play } from '../../shared/sound'
 
 const info = {
@@ -15,6 +16,7 @@ const info = {
     '星星 +10 分，金幣 +30 分；連續點中還有連擊加分。',
     '炸彈會扣 20 分，也會讓連擊歸零。',
     '時間結束時，分數達到目標就挑戰成功！',
+    '分數超過目標四分之一得兩顆星，超過一半得三顆星。',
   ],
 }
 
@@ -35,7 +37,9 @@ const session = useGame('g07', {
   onTimeout: finish,
   onHelp: open => { nextSpawn = Date.now() + 400; pauseTimer(open) },
 })
-const { level, state, message, timer, best, isBest, say, record, ready, begin, end, pauseTimer } = session
+const { difficulty, level, state, message, timer, best, isBest, say, record, ready, begin, end, pauseTimer } = session
+const daily = useDaily('g07', difficulty, { unit: '分', higherIsBetter: true })
+const { random, saveDaily } = daily
 
 const targets = ref([]) // { id, hole, kind, born, life, hit }
 const score = ref(0)
@@ -47,6 +51,7 @@ let loop = null
 let nextSpawn = 0
 let uid = 0
 let lastTalk = 0
+let plan = null // 下一個目標：{ roll, holes, delay }；先決定好，每日挑戰的順序才會都相同
 
 const stats = computed(() => [
   { label: '時間', value: timer.remaining.value },
@@ -58,6 +63,7 @@ const progress = computed(() => Math.min(100, Math.round((Math.max(0, score.valu
 const result = computed(() => ({
   title: state.value === 'won' ? (isBest.value ? '新紀錄！' : '反應超快！') : '差一點點！',
   text: state.value === 'won' ? `達成目標 ${level.value.goal} 分！` : `目標是 ${level.value.goal} 分，再快一點點就成功了！`,
+  stars: state.value === 'won' ? (score.value >= level.value.goal * 1.5 ? 3 : score.value >= level.value.goal * 1.25 ? 2 : 1) : undefined,
   items: [{ label: '得分', value: score.value }, { label: '最高連擊', value: maxCombo.value }, { label: '最高分', value: best.value ?? score.value }],
 }))
 
@@ -69,6 +75,10 @@ function chat(action, text, force = false) {
   say(action, text)
 }
 
+function planNext() {
+  plan = { roll: random(), holes: shuffle([...Array(level.value.holes).keys()], random), delay: 0.7 + random() * 0.6 }
+}
+
 function startGame() {
   clearInterval(loop)
   targets.value = []
@@ -78,6 +88,7 @@ function startGame() {
   maxCombo.value = 0
   hits.value = 0
   begin('cheer', '開始！看到星星就快點！')
+  planNext()
   lastTalk = Date.now()
   nextSpawn = lastTalk + 500
   loop = setInterval(tick, 60)
@@ -100,14 +111,15 @@ function tick() {
   const speed = remaining <= 10 ? 0.8 : 1 // 最後 10 秒加速
   if (now >= nextSpawn) {
     const used = new Set(targets.value.map(t => t.hole))
-    const free = [...Array(level.value.holes).keys()].filter(h => !used.has(h))
-    if (free.length) {
-      const r = Math.random()
+    const hole = plan.holes.find(h => !used.has(h))
+    if (hole !== undefined) {
+      const r = plan.roll
       const kind = r < level.value.bomb ? 'bomb' : r < level.value.bomb + 0.14 ? 'coin' : 'star'
       const life = level.value.life * (kind === 'coin' ? 0.75 : 1) * speed
-      targets.value.push({ id: uid++, hole: pick(free), kind, born: now, life, hit: 0 })
+      targets.value.push({ id: uid++, hole, kind, born: now, life, hit: 0 })
     }
-    nextSpawn = now + level.value.spawn * speed * (0.7 + Math.random() * 0.6)
+    nextSpawn = now + level.value.spawn * speed * plan.delay
+    if (hole !== undefined) planNext()
   }
   if (remaining === 10 && message.value !== '最後 10 秒！衝刺！') chat('jump', '最後 10 秒！衝刺！', true)
 }
@@ -145,8 +157,10 @@ function finish() {
   clearInterval(loop)
   targets.value = []
   record(score.value)
-  if (score.value >= level.value.goal) end(true, `時間到！${score.value} 分，挑戰成功！`)
-  else end(false, `時間到！${score.value} 分，再練習一下一定可以！`)
+  if (score.value >= level.value.goal) {
+    if (daily.isDaily.value) saveDaily(score.value)
+    end(true, `時間到！${score.value} 分，挑戰成功！`)
+  } else end(false, `時間到！${score.value} 分，再練習一下一定可以！`)
 }
 
 function resetToReady() {
@@ -164,7 +178,7 @@ resetToReady()
 
 <template>
   <GameShell
-    :session="session" :stats="stats" :progress="progress" :result="result" :dirty="hits > 0"
+    :session="session" :daily="daily" :stats="stats" :progress="progress" :result="result" :dirty="hits > 0"
     :chip="combo >= 3 ? `連擊 x${combo}` : ''"
     @start="startGame" @reset="resetToReady"
   >

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { Spline, Eraser } from 'lucide-vue-next'
 import GameShell from '../../shared/components/GameShell.vue'
 import HintButton from '../../shared/components/HintButton.vue'
+import { useDaily } from '../../shared/daily'
 import { useGame } from '../../shared/useGame'
 import { makePuzzle, adjacent } from './flow'
 import { formatTime } from '../../shared/timer'
@@ -17,6 +18,7 @@ const info = {
     '線只能上下左右走，而且不能和其他線交叉。',
     '畫到別的線上會把那條線截斷；拖回自己的線可以收回。',
     '所有顏色都連起來就過關；把格子全部填滿可以拿到更多星星！',
+    '今日挑戰每用一次提示加 10 秒。',
   ],
 }
 
@@ -25,6 +27,7 @@ const difficulties = [
   { id: 'normal', label: '普通', description: '6 種顏色', detail: '6×6 棋盤', n: 6, colors: 6 },
   { id: 'hard', label: '困難', description: '8 種顏色', detail: '7×7 棋盤', n: 7, colors: 8 },
 ]
+const HINTS = 2
 const COLORS = ['#e8524f', '#3f86d6', '#f2b51d', '#53a843', '#8f6bd1', '#f08a2c', '#e86aa6', '#26a69a']
 
 const session = useGame('g05', {
@@ -32,7 +35,9 @@ const session = useGame('g05', {
   difficulties,
   lowerIsBetter: true,
 })
-const { level, state, timer, isBest, say, record, ready, begin, end } = session
+const { difficulty, level, state, timer, isBest, say, record, ready, begin, end } = session
+const daily = useDaily('g05', difficulty, { unit: '秒' })
+const { random, saveDaily } = daily
 
 const n = computed(() => level.value.n)
 const puzzle = ref([])
@@ -40,7 +45,7 @@ const paths = ref([]) // 每個顏色目前畫的格子（從某一端開始）
 const drawing = ref(null) // 正在畫的顏色編號
 const moves = ref(0)
 const stage = ref(1)
-const hints = ref(2)
+const hints = ref(HINTS)
 let changed = false
 
 const endpointColor = computed(() => {
@@ -82,10 +87,10 @@ const result = computed(() => ({
 }))
 
 function startGame() {
-  puzzle.value = makePuzzle(n.value, level.value.colors)
+  puzzle.value = makePuzzle(n.value, level.value.colors, random)
   paths.value = puzzle.value.map(() => [])
   moves.value = 0
-  hints.value = 2
+  hints.value = HINTS
   drawing.value = null
   if (state.value === 'won') stage.value += 1
   begin('cheer', `第 ${stage.value} 關！從圓點開始拖曳畫線吧！`)
@@ -167,6 +172,7 @@ function finish() {
   const full = filled.value === n.value * n.value
   stars.value = 1 + (full ? 1 : 0) + (moves.value <= level.value.colors + 2 ? 1 : 0)
   record(timer.seconds.value)
+  if (daily.isDaily.value) saveDaily(timer.seconds.value + (HINTS - hints.value) * 10)
   end(true, full ? '全部連起來又填滿了！太棒了！' : '全部連起來了！')
 }
 
@@ -195,7 +201,7 @@ function clearAll() {
 
 function resetToReady() {
   stage.value = 1
-  puzzle.value = makePuzzle(n.value, level.value.colors)
+  puzzle.value = makePuzzle(n.value, level.value.colors, random)
   paths.value = puzzle.value.map(() => [])
   moves.value = 0
   ready()
@@ -207,7 +213,7 @@ resetToReady()
 
 <template>
   <GameShell
-    :session="session" :stats="stats" :progress="progress" :result="result" :dirty="moves > 0"
+    :session="session" :daily="daily" :stats="stats" :progress="progress" :result="result" :dirty="moves > 0"
     @start="startGame" @reset="resetToReady"
   >
     <template #board>

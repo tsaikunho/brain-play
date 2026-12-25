@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { BookOpen, Lightbulb, Delete, Puzzle, MessageCircle } from 'lucide-vue-next'
 import GameShell from '../../shared/components/GameShell.vue'
 import HintButton from '../../shared/components/HintButton.vue'
+import { useDaily } from '../../shared/daily'
 import { useGame } from '../../shared/useGame'
 import * as bank from './questions'
 import { shuffle } from '../../shared/random'
@@ -17,6 +18,7 @@ const info = {
     '點下面的字，依序填進格子；點格子裡的字可以拿回來。',
     '格子填滿就會自動對答案；答錯會失去一顆愛心。',
     '共 8 題，愛心用完就結束。卡住時可以按「提示」！',
+    '過關時剩幾顆愛心就得幾顆星。',
   ],
 }
 
@@ -34,7 +36,9 @@ const session = useGame('g09', {
   difficulties,
   timed: false,
 })
-const { level, state, isBest, say, record, ready, begin, end } = session
+const { difficulty, level, state, isBest, say, record, ready, begin, end } = session
+const daily = useDaily('g09', difficulty, { unit: '分', higherIsBetter: true })
+const { random, saveDaily } = daily
 
 const questions = ref([])
 const index = ref(0)
@@ -68,14 +72,14 @@ function loadQuestion() {
   const blanks = q.mask ?? chars.map((_, i) => i)
   slots.value = chars.map((char, i) => ({ char, given: !blanks.includes(i), tile: null, locked: false }))
   const need = blanks.map(i => chars[i])
-  const pool = shuffle([...new Set(bank.decoys[level.value.pool])].filter(c => !chars.includes(c)))
-  tiles.value = shuffle([...need, ...pool.slice(0, level.value.tiles - need.length)]).map((char, id) => ({ id, char, used: false }))
+  const pool = shuffle([...new Set(bank.decoys[level.value.pool])].filter(c => !chars.includes(c)), random)
+  tiles.value = shuffle([...need, ...pool.slice(0, level.value.tiles - need.length)], random).map((char, id) => ({ id, char, used: false }))
   solved.value = false
 }
 
 function startGame() {
   clearTimeout(waitTimer)
-  questions.value = shuffle(bank[level.value.pool]).slice(0, ROUNDS)
+  questions.value = shuffle(bank[level.value.pool], random).slice(0, ROUNDS)
   index.value = 0
   hearts.value = HEARTS
   hints.value = HINTS
@@ -162,6 +166,7 @@ function clearSlots() {
 
 function win() {
   record(score.value)
+  if (daily.isDaily.value) saveDaily(score.value)
   end(true, `全部完成！答對 ${correct.value} 題，你是解謎王！`)
 }
 function lose() {
@@ -170,7 +175,7 @@ function lose() {
 
 function resetToReady() {
   clearTimeout(waitTimer)
-  questions.value = shuffle(bank[level.value.pool]).slice(0, ROUNDS)
+  questions.value = shuffle(bank[level.value.pool], random).slice(0, ROUNDS)
   index.value = 0
   hearts.value = HEARTS
   score.value = 0
@@ -183,7 +188,7 @@ resetToReady()
 
 <template>
   <GameShell
-    :session="session" :stats="stats" :progress="progress" :result="result" :dirty="index > 0 || hearts < HEARTS"
+    :session="session" :daily="daily" :stats="stats" :progress="progress" :result="result" :dirty="index > 0 || hearts < HEARTS"
     :chip="streak >= 3 ? `連對 x${streak}` : ''"
     @start="startGame" @reset="resetToReady"
   >

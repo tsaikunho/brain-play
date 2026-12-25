@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { Apple, Carrot, Cherry, Star, Heart, Moon, Sun, Cloud, Flower2, Fish, Gift, Music, PawPrint, Eye } from 'lucide-vue-next'
 import GameShell from '../../shared/components/GameShell.vue'
+import { useDaily } from '../../shared/daily'
 import { useGame } from '../../shared/useGame'
 import { formatTime } from '../../shared/timer'
 import { shuffle } from '../../shared/random'
@@ -16,6 +17,7 @@ const info = {
     '每次翻開兩張卡片，圖案相同就配對成功。',
     '圖案不同時，卡片會自動蓋回去。',
     '在時間內找出所有配對即可過關；連續配對可以得到額外分數！',
+    '翻的次數越少，星星越多！',
   ],
 }
 
@@ -37,7 +39,9 @@ const session = useGame('g02', {
   onTimeout: timeUp,
   onHelp: open => { if (!previewing.value) pauseTimer(open) },
 })
-const { level, state, timer, best, isBest, say, record, ready, begin, end, pauseTimer } = session
+const { difficulty, level, state, timer, best, isBest, say, record, ready, begin, end, pauseTimer } = session
+const daily = useDaily('g02', difficulty, { unit: '步' })
+const { random, saveDaily } = daily
 
 const cards = ref([])
 const opened = ref([])
@@ -61,14 +65,15 @@ const progress = computed(() => Math.round((matched.value / level.value.pairs) *
 const result = computed(() => state.value === 'won'
   ? {
       title: '太棒了！', text: '全部配對成功！', badge: isBest.value ? '新紀錄！' : '',
+      stars: moves.value <= level.value.pairs * 1.5 ? 3 : moves.value <= level.value.pairs * 2.5 ? 2 : 1,
       items: [{ label: '完成時間', value: formatTime(timer.seconds.value) }, { label: '步數', value: moves.value }, { label: '分數', value: score.value }],
     }
   : { title: '時間到了！', text: `找到 ${matched.value} 組，差一點點！`, items: [{ label: '配對', value: `${matched.value}/${level.value.pairs}` }, { label: '分數', value: score.value }] })
 
 function startGame() {
   clearTimeout(previewTimer); clearTimeout(flipTimer)
-  const picks = shuffle(faces.map((_, i) => i)).slice(0, level.value.pairs)
-  cards.value = shuffle([...picks, ...picks].map((face, i) => ({ id: i, face, open: true, matched: false })))
+  const picks = shuffle(faces.map((_, i) => i), random).slice(0, level.value.pairs)
+  cards.value = shuffle([...picks, ...picks], random).map((face, i) => ({ id: i, face, open: true, matched: false }))
   opened.value = []
   moves.value = 0
   score.value = 0
@@ -117,6 +122,7 @@ function flip(card) {
 function finish() {
   score.value += timer.remaining.value * 5
   record(score.value)
+  if (daily.isDaily.value) saveDaily(moves.value)
   end(true, `全部找到了！還剩 ${timer.remaining.value} 秒，加 ${timer.remaining.value * 5} 分！`)
 }
 
@@ -139,7 +145,7 @@ resetToReady()
 
 <template>
   <GameShell
-    :session="session" :stats="stats" :progress="progress" :result="result" :dirty="moves > 0"
+    :session="session" :daily="daily" :stats="stats" :progress="progress" :result="result" :dirty="moves > 0"
     :chip="streak >= 2 ? `連續配對 x${streak}` : ''"
     @start="startGame" @reset="resetToReady"
   >

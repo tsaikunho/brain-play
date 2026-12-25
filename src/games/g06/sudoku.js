@@ -1,7 +1,8 @@
 // 數獨題目產生器：支援 4×4（2×2 宮）、6×6（2×3 宮）、9×9（3×3 宮）。
 // 先隨機填滿答案，再逐格挖空，每挖一格都確認仍然只有唯一解。
+import { shuffle } from '../../shared/random'
 
-export function makeSudoku(size, boxRows, boxCols, givens) {
+export function makeSudoku(size, boxRows, boxCols, givens, random = Math.random) {
   const cells = size * size
   const boxOf = i => {
     const r = Math.floor(i / size), c = i % size
@@ -38,9 +39,9 @@ export function makeSudoku(size, boxRows, boxCols, givens) {
         if (!solution) solution = [...work]
         return count >= limit
       }
-      const options = []
+      let options = []
       for (let v = 1; v <= size; v++) if (bestMask & (1 << v)) options.push(v)
-      if (randomize) options.sort(() => Math.random() - 0.5)
+      if (randomize) options = shuffle(options, random)
       const r = rowOf(best), c = colOf(best), b = boxOf(best)
       for (const v of options) {
         const bit = 1 << v
@@ -58,7 +59,7 @@ export function makeSudoku(size, boxRows, boxCols, givens) {
 
   const solution = solve(Array(cells).fill(0), 1, true).solution
   const puzzle = [...solution]
-  const order = [...Array(cells).keys()].sort(() => Math.random() - 0.5)
+  const order = shuffle([...Array(cells).keys()], random)
   let filled = cells
   for (const i of order) {
     if (filled <= givens) break

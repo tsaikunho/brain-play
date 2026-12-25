@@ -2,6 +2,7 @@
 import { computed, onUnmounted, ref } from 'vue'
 import { Star, Heart, Moon, Sun, Cloud, Music, Lightbulb, Eye, RotateCcw } from 'lucide-vue-next'
 import GameShell from '../../shared/components/GameShell.vue'
+import { useDaily } from '../../shared/daily'
 import { useGame } from '../../shared/useGame'
 import { randInt } from '../../shared/random'
 import { play } from '../../shared/sound'
@@ -15,6 +16,7 @@ const info = {
     '輪到你的時候，照著同樣的順序點彩燈。',
     '每過一回合，順序就會多一個彩燈。',
     '完成目標回合數就過關；點錯會用掉一次機會。',
+    '沒有點錯就過關，得三顆星。今日挑戰比誰花的時間少。',
   ],
 }
 
@@ -37,7 +39,9 @@ const session = useGame('g12', {
   difficulties,
   timed: false,
 })
-const { level, state, best, isBest, say, record, ready, begin, end } = session
+const { difficulty, level, state, best, isBest, say, record, ready, begin, end } = session
+const daily = useDaily('g12', difficulty, { unit: '秒' })
+const { random, saveDaily } = daily
 
 const pads = computed(() => PADS.slice(0, level.value.pads))
 const phase = ref('idle') // show | input | idle
@@ -48,6 +52,7 @@ const wrongPad = ref(-1)
 const lives = ref(3)
 const score = ref(0)
 let timers = []
+let startedAt = 0
 
 const round = computed(() => sequence.value.length)
 // 已完成的回合數
@@ -86,7 +91,7 @@ function showSequence() {
 }
 
 function nextRound() {
-  sequence.value = [...sequence.value, randInt(0, level.value.pads - 1)]
+  sequence.value = [...sequence.value, randInt(0, level.value.pads - 1, random)]
   showSequence()
 }
 
@@ -96,6 +101,7 @@ function startGame() {
   lives.value = level.value.lives
   score.value = 0
   lit.value = -1
+  startedAt = performance.now()
   begin('think', '')
   nextRound()
 }
@@ -134,6 +140,7 @@ function replay() {
 
 function win() {
   record(round.value)
+  if (daily.isDaily.value) saveDaily(Math.round((performance.now() - startedAt) / 1000))
   end(true, `${level.value.goal} 回合全部完成！太厲害了！`)
 }
 function lose() {
@@ -157,7 +164,7 @@ resetToReady()
 
 <template>
   <GameShell
-    :session="session" :stats="stats" :progress="progress" :result="result" :dirty="round > 1 || lives < level.lives"
+    :session="session" :daily="daily" :stats="stats" :progress="progress" :result="result" :dirty="round > 1 || lives < level.lives"
     @start="startGame" @reset="resetToReady"
   >
     <template #board>

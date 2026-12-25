@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { Search, Heart, Eye } from 'lucide-vue-next'
 import GameShell from '../../shared/components/GameShell.vue'
 import HintButton from '../../shared/components/HintButton.vue'
+import { useDaily } from '../../shared/daily'
 import { useGame } from '../../shared/useGame'
 import SceneArt from './SceneArt.vue'
 import { formatTime } from '../../shared/timer'
@@ -18,6 +19,7 @@ const info = {
     '找到不同的地方，直接點一下（上下兩張都可以點）。',
     '點錯會失去一顆愛心，愛心用完或時間到就結束。',
     '找出全部不同處就過關！卡關時可以按「提示」。',
+    '過關、沒點錯、沒用提示各得一顆星。今日挑戰每用一次提示加 10 秒。',
   ],
 }
 
@@ -48,7 +50,9 @@ const session = useGame('g04', {
   difficulties,
   onTimeout: () => lose('時間到了'),
 })
-const { level, state, timer, best, isBest, say, record, ready, begin, end } = session
+const { difficulty, level, state, timer, best, isBest, say, record, ready, begin, end } = session
+const daily = useDaily('g04', difficulty, { unit: '秒' })
+const { random, saveDaily } = daily
 
 const leftItems = ref([])
 const rightItems = ref([])
@@ -72,6 +76,7 @@ const stats = computed(() => [
 const progress = computed(() => Math.round((found.value / level.value.diffs) * 100))
 const result = computed(() => state.value === 'won'
   ? { title: '太厲害了！', text: '所有不同處都找到了！', badge: isBest.value ? '新紀錄！' : '',
+      stars: 1 + (hearts.value === HEARTS ? 1 : 0) + (hints.value === HINTS ? 1 : 0),
       items: [{ label: '時間', value: formatTime(timer.seconds.value) }, { label: '愛心', value: hearts.value }, { label: '分數', value: score.value }] }
   : { title: '再試一次！', text: endReason.value, items: [{ label: '找到', value: `${found.value}/${level.value.diffs}` }, { label: '分數', value: score.value }] })
 const endReason = ref('')
@@ -80,32 +85,32 @@ const endReason = ref('')
 function makeScene() {
   const items = []
   let id = 0
-  const skyTypes = shuffle(['sun', 'cloud', 'cloud', 'balloon', 'kite', 'bird', 'star', 'balloon'])
+  const skyTypes = shuffle(['sun', 'cloud', 'cloud', 'balloon', 'kite', 'bird', 'star', 'balloon'], random)
   const skyX = [34, 96, 160, 224, 288]
   skyX.forEach((x, i) => {
     const type = skyTypes[i]
-    items.push({ id: id++, type, x: x + randInt(-8, 8), y: randInt(24, 62), s: type === 'bird' ? 0.9 : randInt(85, 105) / 100, color: pick(palette[type]), color2: pick(second[type] || ['#fff']) })
+    items.push({ id: id++, type, x: x + randInt(-8, 8, random), y: randInt(24, 62, random), s: type === 'bird' ? 0.9 : randInt(85, 105, random) / 100, color: pick(palette[type], random), color2: pick(second[type] || ['#fff'], random) })
   })
   const backX = [30, 82, 134, 186, 238, 290]
   const frontX = [52, 108, 160, 212, 268]
-  const backTypes = shuffle(['house', 'house', 'tree', 'tree', 'tree', 'car'])
+  const backTypes = shuffle(['house', 'house', 'tree', 'tree', 'tree', 'car'], random)
   backX.forEach((x, i) => {
-    items.push({ id: id++, type: backTypes[i], x: x + randInt(-5, 5), y: randInt(112, 118), s: randInt(85, 100) / 100 })
+    items.push({ id: id++, type: backTypes[i], x: x + randInt(-5, 5, random), y: randInt(112, 118, random), s: randInt(85, 100, random) / 100 })
   })
   frontX.forEach(x => {
-    const type = pick(['flower', 'mushroom', 'flower', 'mushroom', 'star'])
-    items.push({ id: id++, type, x: x + randInt(-6, 6), y: randInt(146, 152), s: randInt(90, 108) / 100 })
+    const type = pick(['flower', 'mushroom', 'flower', 'mushroom', 'star'], random)
+    items.push({ id: id++, type, x: x + randInt(-6, 6, random), y: randInt(146, 152, random), s: randInt(90, 108, random) / 100 })
   })
   items.forEach(item => {
-    item.color ||= pick(palette[item.type])
-    item.color2 ||= pick(second[item.type] || ['#fff'])
+    item.color ||= pick(palette[item.type], random)
+    item.color2 ||= pick(second[item.type] || ['#fff'], random)
   })
   return items
 }
 
 function makeDiffs(items) {
   const k = level.value.diffs
-  const chosen = shuffle(items).slice(0, k)
+  const chosen = shuffle(items, random).slice(0, k)
   const right = items.map(item => ({ ...item }))
   return {
     right,
@@ -113,8 +118,8 @@ function makeDiffs(items) {
       const target = right.find(r => r.id === item.id)
       const options = ['color', 'remove', 'size']
       if (palette[item.type].length < 2) options.splice(0, 1)
-      const kind = pick(options)
-      if (kind === 'color') target.color = pick(palette[item.type].filter(c => c !== item.color))
+      const kind = pick(options, random)
+      if (kind === 'color') target.color = pick(palette[item.type].filter(c => c !== item.color), random)
       if (kind === 'remove') target.hidden = true
       if (kind === 'size') target.s = item.s * level.value.sizeK
       return { id: item.id, x: item.x, y: item.y - (item.type === 'house' || item.type === 'tree' ? 4 : 0), r: 21 * item.s * (kind === 'size' ? level.value.sizeK : 1), found: false }
@@ -181,6 +186,7 @@ function useHint() {
 function win() {
   score.value += timer.remaining.value * 3 + hearts.value * 20
   record(score.value)
+  if (daily.isDaily.value) saveDaily(timer.seconds.value + (HINTS - hints.value) * 10)
   end(true, '全部找到了！你真細心！')
 }
 function lose(reason) {
@@ -205,7 +211,7 @@ resetToReady()
 
 <template>
   <GameShell
-    :session="session" :stats="stats" :progress="progress" :result="result" :dirty="found > 0 || hearts < HEARTS"
+    :session="session" :daily="daily" :stats="stats" :progress="progress" :result="result" :dirty="found > 0 || hearts < HEARTS"
     @start="startGame" @reset="resetToReady"
   >
     <template #board>

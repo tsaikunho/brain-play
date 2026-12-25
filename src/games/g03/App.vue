@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { Target } from 'lucide-vue-next'
 import GameShell from '../../shared/components/GameShell.vue'
 import ArrowPad from '../../shared/components/ArrowPad.vue'
+import { useDaily } from '../../shared/daily'
 import { useGame } from '../../shared/useGame'
 import { useDirections } from '../../shared/input'
 import { formatTime } from '../../shared/timer'
@@ -18,13 +19,14 @@ const info = {
     '同一排或同一列的方塊，可以一次推動好幾個。',
     '也可以用方向鍵、滑動或下方的方向按鈕移動。',
     '把數字從 1 開始依序排好，空格留在右下角就過關！',
+    '步數越少星星越多：3×3 在 60 步、4×4 在 180 步、5×5 在 400 步以內，得三顆星。',
   ],
 }
 
 const difficulties = [
-  { id: 'easy', label: '簡單', description: '輕鬆熱身', detail: '3×3 棋盤', size: 3 },
-  { id: 'normal', label: '普通', description: '經典挑戰', detail: '4×4 棋盤', size: 4 },
-  { id: 'hard', label: '困難', description: '高手試試', detail: '5×5 棋盤', size: 5 },
+  { id: 'easy', label: '簡單', description: '輕鬆熱身', detail: '3×3 棋盤', size: 3, par: 60 },
+  { id: 'normal', label: '普通', description: '經典挑戰', detail: '4×4 棋盤', size: 4, par: 180 },
+  { id: 'hard', label: '困難', description: '高手試試', detail: '5×5 棋盤', size: 5, par: 400 },
 ]
 
 const session = useGame('g03', {
@@ -33,7 +35,9 @@ const session = useGame('g03', {
   initial: 'normal',
   lowerIsBetter: true,
 })
-const { level, state, timer, best, isBest, say, record, ready, begin, end } = session
+const { difficulty, level, state, timer, best, isBest, say, record, ready, begin, end } = session
+const daily = useDaily('g03', difficulty, { unit: '步' })
+const { random, saveDaily } = daily
 
 const size = computed(() => level.value.size)
 const tiles = ref([])
@@ -54,6 +58,7 @@ const stats = computed(() => [
 ])
 const result = computed(() => ({
   title: '恭喜過關！', text: '數字全部排好了！', badge: isBest.value ? '新紀錄！' : '',
+  stars: moves.value <= level.value.par ? 3 : moves.value <= level.value.par * 2 ? 2 : 1,
   items: [{ label: '步數', value: moves.value }, { label: '時間', value: formatTime(timer.seconds.value) }],
 }))
 
@@ -72,7 +77,7 @@ function shuffled(n) {
   let blank = n * n - 1, prev = -1
   const steps = n * n * 25
   for (let s = 0; s < steps; s++) {
-    const next = pick(neighbours(blank, n).filter(i => i !== prev))
+    const next = pick(neighbours(blank, n).filter(i => i !== prev), random)
     ;[board[blank], board[next]] = [board[next], board[blank]]
     prev = blank
     blank = next
@@ -127,6 +132,7 @@ function afterMove() {
 
 function finish() {
   record(moves.value)
+  if (daily.isDaily.value) saveDaily(moves.value)
   end(true, `太棒了！只用了 ${moves.value} 步！`)
 }
 
@@ -154,7 +160,7 @@ resetToReady()
 
 <template>
   <GameShell
-    :session="session" :stats="stats" :progress="progress" :result="result" :dirty="moves > 0"
+    :session="session" :daily="daily" :stats="stats" :progress="progress" :result="result" :dirty="moves > 0"
     @start="startGame" @reset="resetToReady"
   >
     <template #board>

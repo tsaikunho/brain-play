@@ -3,9 +3,9 @@ import { computed, ref } from 'vue'
 import { Undo2 } from 'lucide-vue-next'
 import GameShell from '../../shared/components/GameShell.vue'
 import ArrowPad from '../../shared/components/ArrowPad.vue'
+import { useDaily } from '../../shared/daily'
 import { useGame } from '../../shared/useGame'
 import { useDirections } from '../../shared/input'
-import { pick } from '../../shared/random'
 import { play } from '../../shared/sound'
 
 const difficulties = [
@@ -24,18 +24,23 @@ const session = useGame('g01', {
     '兩個相同數字碰在一起，就會合併成更大的數字。',
     '每次移動後，棋盤會新增一個 2 或 4。',
     '達成本局目標數字即可過關；棋盤沒有空格且無法合併時，遊戲結束。',
+    '過關時沒用復原得三顆星，用 3 次以內得兩顆。',
   ],
   difficulties,
   initial: 'normal',
   timed: false,
 })
-const { level, state, best, say, record, ready, begin, end } = session
+const { difficulty, level, state, best, say, record, ready, begin, end } = session
+const daily = useDaily('g01', difficulty, { unit: '步' })
+const { random, saveDaily } = daily
 
 const board = ref([])
 const score = ref(0)
 const moves = ref(0)
 const combo = ref(0)
 const history = ref([])
+const undos = ref(0)
+let rolls = [] // 每日挑戰：第幾步出現什麼方塊都固定，復原後也不會變
 
 const target = computed(() => level.value.target)
 const canUndo = computed(() => history.value.length > 0 && state.value === 'playing')
@@ -49,7 +54,8 @@ const stats = computed(() => [
 ])
 const result = computed(() => ({
   text: state.value === 'won' ? `你成功合成 ${target.value}` : '數字已經沒有空間移動囉！',
-  items: [{ label: '本次分數', value: formatNumber(score.value) }],
+  stars: state.value === 'won' ? (undos.value === 0 ? 3 : undos.value <= 3 ? 2 : 1) : undefined,
+  items: [{ label: '本次分數', value: formatNumber(score.value) }, { label: '步數', value: moves.value }, { label: '復原', value: undos.value }],
 }))
 
 function clearBoard() {
@@ -58,16 +64,21 @@ function clearBoard() {
   moves.value = 0
   combo.value = 0
   history.value = []
+  undos.value = 0
+  rolls = []
 }
-function addRandomTile() {
+// number：這一局的第幾個新方塊
+function addRandomTile(number) {
   const empty = board.value.map((v, i) => v === 0 ? i : -1).filter(i => i >= 0)
-  if (empty.length) board.value[pick(empty)] = Math.random() < 0.9 ? 2 : 4
+  while (rolls.length <= number) rolls.push([random(), random()])
+  const [place, kind] = daily.isDaily.value ? rolls[number] : [random(), random()]
+  if (empty.length) board.value[empty[Math.floor(place * empty.length)]] = kind < 0.9 ? 2 : 4
 }
 
 function startGame() {
   clearBoard()
-  addRandomTile()
-  addRandomTile()
+  addRandomTile(0)
+  addRandomTile(1)
   begin('cheer', '出發！把相同的數字合在一起吧！')
 }
 
@@ -82,6 +93,7 @@ function undoMove() {
   score.value = previous.score
   moves.value = previous.moves
   combo.value = previous.combo
+  undos.value += 1
   say('think', '沒問題，我們再試一次！')
 }
 
@@ -130,10 +142,13 @@ function move(direction) {
   score.value += gained
   moves.value += 1
   combo.value = merges > 0 ? combo.value + 1 : 0
-  addRandomTile()
+  addRandomTile(moves.value + 1)
   if (score.value > (best.value ?? 0)) record(score.value)
 
-  if (board.value.some(value => value >= target.value)) return end(true, `太棒了！我們合成 ${target.value} 了！`)
+  if (board.value.some(value => value >= target.value)) {
+    if (daily.isDaily.value) saveDaily(moves.value)
+    return end(true, `太棒了！我們合成 ${target.value} 了！`)
+  }
   if (!hasMoves()) return end(false, '已經很努力了！休息一下，再挑戰一次吧。')
 
   play(merges >= 2 ? 'combo' : merges ? 'good' : 'tap')
@@ -158,7 +173,7 @@ resetToReady('一起動動腦！今天也來挑戰更大的數字吧！')
 
 <template>
   <GameShell
-    :session="session" :stats="stats" :progress="progress" :result="result" :dirty="moves > 0"
+    :session="session" :daily="daily" :stats="stats" :progress="progress" :result="result" :dirty="moves > 0"
     :chip="combo >= 2 ? `連擊 x${combo}` : ''"
     @start="startGame" @reset="resetToReady()"
   >
