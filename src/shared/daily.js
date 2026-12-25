@@ -12,6 +12,9 @@ export function today() {
   return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(v => String(v).padStart(2, '0')).join('-')
 }
 
+// 今天是第幾天；題庫不大時，用它輪流出題，就不會連兩天相同
+export const dayNumber = () => Math.floor(Date.parse(today()) / 864e5)
+
 export function useDaily(id, difficulty, { unit = '', higherIsBetter = false } = {}) {
   const key = `brain-play-${id}-daily`
   function read() {

@@ -3,8 +3,9 @@ import { computed, ref } from 'vue'
 import { Shapes, Triangle, Square, RotateCw, Diamond } from 'lucide-vue-next'
 import GameShell from '../../shared/components/GameShell.vue'
 import HintButton from '../../shared/components/HintButton.vue'
-import { useDaily } from '../../shared/daily'
-import { randInt } from '../../shared/random'
+import { dayNumber, useDaily } from '../../shared/daily'
+import { pick, randInt } from '../../shared/random'
+import { readBest } from '../../shared/storage'
 import { useGame } from '../../shared/useGame'
 import { FIGURES, buildFigure, rotate, matches, bbox } from './tangram'
 import { formatTime } from '../../shared/timer'
@@ -24,14 +25,14 @@ const info = {
 }
 
 const difficulties = [
-  { id: 'easy', label: '簡單', description: '有分割線・不用旋轉', detail: '5 個圖形', outline: true, rotate: false },
-  { id: 'normal', label: '普通', description: '有分割線・需要旋轉', detail: '5 個圖形', outline: true, rotate: true },
-  { id: 'hard', label: '困難', description: '只有剪影・需要旋轉', detail: '5 個圖形', outline: false, rotate: true },
+  { id: 'easy', label: '簡單', description: '有分割線・不用旋轉', detail: `${FIGURES.length} 個圖形`, outline: true, rotate: false },
+  { id: 'normal', label: '普通', description: '有分割線・需要旋轉', detail: `${FIGURES.length} 個圖形`, outline: true, rotate: true },
+  { id: 'hard', label: '困難', description: '只有剪影・需要旋轉', detail: `${FIGURES.length} 個圖形`, outline: false, rotate: true },
 ]
 const VIEW_W = 30
 const VIEW_H = 21.5
 const TARGET = [8.25, 10.75]
-const TRAY = { x: 17.6, y: 0.6, w: 11.8 }
+const TRAY = { x: 17.6, y: 0.4, w: 11.8 }
 
 const figureIndex = ref(0)
 const session = useGame('g08', {
@@ -83,7 +84,7 @@ function layoutTray(list) {
   for (const piece of order) {
     const b = bbox(rotate(piece.base, piece.rot))
     const w = b.maxX - b.minX, h = b.maxY - b.minY
-    if (x + w > TRAY.x + TRAY.w + 0.01) { x = TRAY.x; y += rowH + 0.5; rowH = 0 }
+    if (x + w > TRAY.x + TRAY.w + 0.01) { x = TRAY.x; y += rowH + 0.2; rowH = 0 }
     piece.x = x - b.minX
     piece.y = y - b.minY
     x += w + 0.5
@@ -104,7 +105,8 @@ function setup() {
 }
 
 function startGame() {
-  if (daily.isDaily.value) figureIndex.value = randInt(0, FIGURES.length - 1, random)
+  // 今日挑戰照順序輪流，三種難度的圖形也不同
+  if (daily.isDaily.value) figureIndex.value = (dayNumber() + difficulties.findIndex(item => item.id === difficulty.value) * 5) % FIGURES.length
   else if (state.value === 'won') figureIndex.value += 1
   setup()
   moves.value = 0
@@ -190,8 +192,14 @@ function win() {
   end(true, `「${figure.value.name}」拼好了！你好厲害！`)
 }
 
+// 先玩還沒拼過的圖形；都拼過了就隨機
+function chooseFigure() {
+  const all = FIGURES.map((_, i) => i)
+  const fresh = all.filter(i => readBest(`brain-play-g08-best-${difficulty.value}-${i}`) === null)
+  return fresh.length ? fresh[0] : pick(all)
+}
 function resetToReady() {
-  figureIndex.value = 0
+  figureIndex.value = chooseFigure()
   setup()
   moves.value = 0
   ready()
