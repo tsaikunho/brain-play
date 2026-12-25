@@ -69,6 +69,7 @@ export function newJourney(saved = {}) {
     next: count(saved.next) || 20, // 再走幾步會有發現；第一次很快就遇到
     region: region.id,
     level: [0, 1, 2].includes(saved.level) ? saved.level : 0,
+    walker: saved.walker === 'child' ? 'child' : 'adult', // 計步的靈敏度
     berries: count(saved.berries),
     queue: (Array.isArray(saved.queue) ? saved.queue : []).filter(item => known[item?.kind]?.(item.id)).slice(0, MAX_QUEUE),
     friends: keep(saved.friends, critters), // 躲躲獸 -> 遇見幾次

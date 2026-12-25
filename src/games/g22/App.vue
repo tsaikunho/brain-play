@@ -15,6 +15,7 @@ import { BEST_FRIEND, befriend, critters, findCritter, findTreasure, isOpen, loa
 import { startSensor } from './pedometer'
 import { makePuzzle } from './puzzles'
 
+const WALKER_NAMES = { adult: '大人', child: '小朋友' }
 const LEVELS = ['簡單', '普通', '困難']
 const MISSES = 3 // 答錯幾次，躲躲獸就會躲起來
 const HELP_KEY = 'brain-play-g22-help'
@@ -70,7 +71,7 @@ async function startWalking() {
   const result = await startSensor(onSteps, () => {
     stopWalking()
     message.value = '這台裝置感覺不到腳步。用手機打開，或按「補登步數」輸入今天走的步數吧！'
-  })
+  }, journey.walker)
   if (!result.ok) {
     message.value = result.reason === 'denied'
       ? '沒有取得動作感測的權限。重新整理網頁後再按一次並選「允許」，或用「補登步數」。'
@@ -90,6 +91,17 @@ function stopWalking() {
   walking.value = false
   pocket.value = false
   save()
+}
+// 換人走：正在走路時，用新的靈敏度重新接上感測器
+async function setWalker(id) {
+  if (id === journey.walker) return
+  journey.walker = id
+  save()
+  if (walking.value) {
+    stopWalking()
+    await startWalking()
+  }
+  message.value = id === 'child' ? '換成小朋友計步，比較輕、比較快的腳步也算得到！' : '換成大人計步了。'
 }
 function toggleWalking() {
   if (!walking.value) return startWalking()
@@ -246,6 +258,11 @@ save()
       <button class="pill-button pill-green" @click="openSteps"><NotebookPen :size="18" /> 補登步數</button>
     </div>
 
+    <div class="walker-choice" role="group" aria-label="誰在走路">
+      <span>誰在走路？</span>
+      <button v-for="(name, id) in WALKER_NAMES" :key="id" :aria-pressed="journey.walker === id" @click="setWalker(id)">{{ name }}</button>
+    </div>
+
     <section class="walk-card" aria-labelledby="finds-title">
       <h2 id="finds-title">沿路的發現 <small>{{ journey.queue.length }} / {{ MAX_QUEUE }}</small> <span class="berry"><Cherry :size="18" /> 樹果 {{ journey.berries }}</span></h2>
       <div v-if="journey.queue.length" class="finds">
@@ -312,6 +329,7 @@ save()
           <p class="safety">走路時眼睛看前面！要看手機，先停在安全的地方。過馬路和騎車時不要玩，小朋友請和大人一起出門。</p>
           <ol>
             <li>按「開始走路」，拿著手機走，畫面要保持開著。要放進口袋時，先按「口袋模式」鎖住按鈕，按住鎖頭就能解開。</li>
+            <li>小朋友走的時候，把「誰在走路」換成「小朋友」，會算得比較準。坐車時請先按「休息一下」。</li>
             <li>走一段路就會有發現，手機會發出聲音或震動（聲音要先打開，有些手機不會震動）。發現不會跑掉，回家再看也可以。</li>
             <li>「沙沙沙」是躲躲獸，答對動腦小題就能交朋友，越稀有要答對越多題。</li>
             <li>「亮晶晶」是寶物。重複的寶物會變成樹果，可以幫你刪掉錯的答案。</li>
