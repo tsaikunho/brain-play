@@ -1,0 +1,46 @@
+/* G20 鍵盤探險家 */
+.lang-switch { display:flex; gap:4px; padding:4px; border-radius:99px; background:#f1e2c8; }
+.lang-switch button { padding:8px 16px; border:0; border-radius:99px; background:transparent; color:var(--ink); }
+.lang-switch button.active { background:#fff; box-shadow:0 2px 5px #7a522f40; }
+
+.typing-game { display:grid; justify-items:center; gap:10px; width:100%; }
+.word-card { position:relative; display:grid; justify-items:center; gap:2px; width:100%; max-width:480px; padding:12px 8px 14px; border:2px solid var(--line); border-radius:20px; background:#fff; }
+.word-card.done { border-color:#8dbb5c; background:#f3fbe8; }
+.kind { position:absolute; top:10px; left:10px; display:flex; align-items:center; gap:4px; padding:3px 10px; border-radius:99px; color:#fff; font-size:.92rem; }
+.kind-copy { background:#4a8a35; } .kind-blank { background:#c2600f; } .kind-recall { background:#7c5cc0; }
+.picture { height:74px; font-size:56px; line-height:74px; }
+.note { font-size:1.15rem; font-weight:400; }
+.word { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 14px; }
+.group { display:flex; gap:4px; }
+.letter { display:grid; place-items:center; width:38px; height:50px; border-bottom:4px solid #e4cfae; color:var(--ink); font-size:1.9rem; line-height:1; }
+.letter i { font-style:normal; }
+.letter.wide { width:46px; font-size:1rem; }
+.letter.typed { border-color:#8dbb5c; color:#4a8a35; }
+.letter.now { border-color:#e39b26; border-radius:8px 8px 0 0; background:#fff3cf; }
+.letter.shake { animation:shake .3s; border-color:#d9534f; }
+.letter .missing { color:#c2600f; opacity:.55; }
+
+.keyboard { display:grid; gap:5px; width:100%; max-width:480px; padding:8px; border-radius:16px; background:#e9dcc6; }
+.key-row { display:flex; justify-content:center; gap:4px; }
+.key { flex:0 1 42px; min-width:0; height:42px; padding:0; border:0; border-bottom:4px solid var(--finger); border-radius:8px; background:#fff; color:var(--ink); font-size:1.15rem; touch-action:manipulation; user-select:none; }
+.key:active { transform:translateY(2px); }
+.keyboard-zh .key { height:38px; }
+.key.space { flex:0 1 260px; font-size:1rem; }
+.key.pointed { background:#ffd23f; box-shadow:0 0 0 3px #e39b26; }
+.key.wrong { background:#f7b9b4; }
+@each $i, $color in (0:#e8716b, 1:#f0a63c, 2:#d9c227, 3:#6fb04c, 4:#3fa9a0, 5:#4f8fd8, 6:#8d6fd0, 7:#d873a8, 8:#a08a70) {
+  .finger-#{$i} { --finger:#{$color}; }
+}
+.finger-tip { min-height:1.4em; color:var(--ink-soft); }
+
+@media (max-width:480px) {
+  .typing-game { gap:7px; }
+  .word-card { padding:8px 4px 10px; }
+  .picture { height:56px; font-size:42px; line-height:56px; }
+  .kind { top:7px; left:7px; }
+  .letter { width:30px; height:42px; font-size:1.55rem; }
+  .letter.wide { width:38px; font-size:.9rem; }
+  .group { gap:2px; } .word { gap:4px 9px; }
+  .keyboard { padding:6px 4px; } .key-row { gap:3px; }
+  .key { height:44px; } .keyboard-zh .key { height:40px; }
+}
