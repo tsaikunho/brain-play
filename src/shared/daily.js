@@ -4,7 +4,7 @@ import { computed, ref } from 'vue'
 import { seededRandom } from './random'
 
 // 今天的日期（玩家當地時間）
-function today() {
+export function today() {
   const now = new Date()
   return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(v => String(v).padStart(2, '0')).join('-')
 }

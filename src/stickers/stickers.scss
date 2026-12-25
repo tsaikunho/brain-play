@@ -1,0 +1,56 @@
+@use '../shared/styles/base';
+
+h1,h2,ul { margin:0; padding:0; font-weight:400; }
+
+.album-page { --ink-soft:#805c3d; max-width:1000px; margin:0 auto; padding:22px 20px 48px; }
+.album-header { position:relative; display:grid; justify-items:center; gap:10px; text-align:center; }
+.album-header h1 { font-size:clamp(2.2rem,6vw,3.2rem); line-height:1.2; color:#c94b48; }
+.back-link { justify-self:start; padding:8px 14px; border:2px solid var(--line); border-radius:14px; background:#fff; color:var(--ink); text-decoration:none; }
+.wallet { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px 18px; font-size:1.15rem; }
+.star-count { padding:6px 18px; border-radius:99px; background:#ffe7a3; font-size:1.35rem; }
+.star-count b,.price b { color:#c97a06; font-weight:400; }
+.how { max-width:34em; color:var(--ink-soft); line-height:1.5; }
+
+.all-done { margin-top:22px; text-align:center; }
+.all-done img { width:100%; height:auto; border:10px solid #fff; border-radius:30px; box-shadow:0 8px 22px #8e603030; }
+.all-done h2 { margin-top:10px; font-size:1.5rem; }
+
+.album { margin-top:22px; padding:14px 16px 18px; border:2px solid var(--panel-line); border-radius:24px; background:linear-gradient(var(--title-b),var(--title-a)); }
+.album h2 { margin-bottom:12px; font-size:1.45rem; }
+.album h2 small { margin-left:8px; color:var(--ink-soft); font-size:1rem; }
+.album ul { display:grid; grid-template-columns:repeat(auto-fill,minmax(112px,1fr)); gap:12px; list-style:none; }
+
+.sticker { position:relative; display:grid; place-items:center; width:100%; height:138px; padding:10px 8px; border:2px dashed var(--panel-line); border-radius:18px; background:#ffffff80; cursor:pointer; }
+.sticker img { display:block; max-width:100%; height:112px; object-fit:contain; opacity:.4; filter:grayscale(1); }
+.sticker.owned { border-style:solid; background:#fff; }
+.sticker.owned img,.big-sticker img { filter:drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 2px #fff) drop-shadow(0 -2px #fff) drop-shadow(0 2px 3px #6b432b66); }
+.sticker.owned { background:var(--panel-a); }
+.sticker.owned img { opacity:1; }
+.sticker.ready { border-color:#e39b26; background:#fffdf3; }
+.sticker.ready img { opacity:.65; filter:grayscale(.55); }
+.sticker .price { position:absolute; right:6px; bottom:6px; padding:1px 10px; border-radius:99px; background:#fff; box-shadow:0 1px 3px #7a522f40; }
+.sticker.ready .price { background:#ffe27a; }
+.sticker:hover { transform:translateY(-2px); }
+.sticker:focus-visible,.card-button:focus-visible,.back-link:focus-visible { outline:4px solid #4a7dc0; outline-offset:2px; }
+
+.sticker-backdrop { position:fixed; z-index:10; inset:0; display:grid; place-items:center; padding:16px; overflow:auto; background:#4b2f1c99; }
+.sticker-card { display:grid; justify-items:center; gap:12px; width:min(100%,340px); padding:22px 18px; border-radius:26px; background:var(--cream); text-align:center; }
+.sticker-card h2 { font-size:1.45rem; }
+.sticker-card p { line-height:1.5; }
+.big-sticker { display:grid; place-items:center; width:210px; height:210px; border-radius:50%; background:#ffe7a3; }
+.big-sticker img { max-width:180px; height:180px; object-fit:contain; }
+.big-sticker:not(.owned) { background:#f0e6d6; }
+.big-sticker.fresh img { animation:stick .55s cubic-bezier(.3,1.6,.5,1); }
+@keyframes stick { from { transform:scale(1.8) rotate(-14deg); opacity:0; } }
+.card-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+.card-button { min-width:110px; padding:11px 20px; border:2px solid var(--line); border-radius:99px; background:#fff; color:var(--ink); text-decoration:none; cursor:pointer; }
+.card-button.buy { border-color:#e39b26; background:#ffc93f; }
+
+@media (max-width:600px) {
+  .album-page { padding:14px 12px 32px; }
+  .album { padding:12px 10px 14px; border-radius:18px; }
+  .album ul { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .sticker { height:118px; padding:8px 4px; }
+  .sticker img { height:94px; }
+}
+@media (prefers-reduced-motion:reduce) { .big-sticker.fresh img { animation:none; } .sticker:hover { transform:none; } }

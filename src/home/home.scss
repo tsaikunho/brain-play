@@ -6,6 +6,10 @@ h1,h2,ul { margin:0; padding:0; font-weight:400; }
 .hero { text-align:center; }
 .hero h1 { font-size:clamp(2.6rem,7vw,4.2rem); line-height:1.15; color:#c94b48; }
 .hero p { margin-top:4px; font-size:1.15rem; }
+.sticker-link { display:inline-flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 8px; margin-top:14px; padding:9px 20px; border:2px solid #f0cf78; border-radius:99px; background:#ffe7a3; color:var(--ink); font-size:1.15rem; text-decoration:none; }
+.sticker-link b { color:#c97a06; font-weight:400; } .sticker-link span { margin-left:8px; }
+.sticker-link:hover { background:#ffdf85; }
+.sticker-link:focus-visible { outline:4px solid #4a7dc0; outline-offset:3px; }
 .group-photo { display:block; width:100%; height:auto; margin-top:20px; border:10px solid #fff; border-radius:30px; box-shadow:0 8px 22px #8e603030; }
 
 h2 { margin:34px 0 16px; font-size:1.7rem; text-align:center; }

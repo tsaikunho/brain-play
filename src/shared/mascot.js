@@ -20,6 +20,7 @@ const mascots = {
 }
 
 export const groupPhoto = `${root}group-photo.webp`
+export const mascotImage = (folder, file) => `${root}${folder}/${file}.webp`
 
 // 回傳 { name, images: { wave: { src, alt }, ... } }
 export function getMascot(id) {
@@ -27,7 +28,7 @@ export function getMascot(id) {
   const images = Object.fromEntries(Object.keys(label).map(action => {
     const path = alias[action] || action
     const [file, folder = id] = path.split('/').reverse()
-    return [action, { src: `${root}${folder}/${file}.webp`, alt: `${name}${label[file]}` }]
+    return [action, { src: mascotImage(folder, file), alt: `${name}${label[file]}` }]
   }))
   return { name, images }
 }

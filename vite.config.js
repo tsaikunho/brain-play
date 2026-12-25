@@ -5,6 +5,6 @@ export default defineConfig({
   plugins: [vue()],
   base: './',
   build: {
-    rollupOptions: { input: ['index.html', 'game.html'] }, // 首頁、遊戲頁
+    rollupOptions: { input: ['index.html', 'game.html', 'stickers.html'] }, // 首頁、遊戲頁、貼紙簿
   },
 })

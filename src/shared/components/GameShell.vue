@@ -1,11 +1,12 @@
 <script setup>
 // Brain Play 共用外框：首頁、遊戲面板、角色對話、開始／結算視窗與說明視窗。
 // 各遊戲只需提供棋盤（slot）與遊戲邏輯；標題、角色與配色由 shared/games.js 決定。
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { ArrowLeft, RotateCcw, Volume2, VolumeX, HelpCircle, X } from 'lucide-vue-next'
 import { getMascot, preloadMascot } from '../mascot'
-import { homeUrl } from '../games'
+import { homeUrl, stickersUrl } from '../games'
 import { useKeydown } from '../input'
+import { earnStars } from '../rewards'
 import { soundOn, toggleSound } from '../sound'
 
 const props = defineProps({
@@ -19,11 +20,15 @@ const props = defineProps({
 })
 const emit = defineEmits(['start', 'reset'])
 
-const { game, difficulties, difficulty, state, action, message, toggleHelp } = props.session
+const { game, difficulties, difficulty, state, action, message, isBest, toggleHelp } = props.session
 const { name: mascotName, images: mascot } = getMascot(game.mascot)
 const showHelp = ref(false)
 const current = computed(() => mascot[action.value])
 const won = computed(() => state.value === 'won')
+// 沒有自訂星星的遊戲：過關 2 顆，破紀錄 3 顆
+const stars = computed(() => props.result.stars ?? (won.value ? (isBest.value ? 3 : 2) : undefined))
+const reward = ref(null) // 這一局得到的星星
+watch(won, now => { reward.value = now ? earnStars(game.code.toLowerCase(), stars.value) : null })
 
 function setHelp(value) {
   showHelp.value = value
@@ -146,13 +151,14 @@ onMounted(() => preloadMascot(game.mascot))
               <img class="overlay-mascot" :src="won ? mascot.win.src : mascot.lose.src" :alt="won ? mascot.win.alt : mascot.lose.alt" />
               <h3 class="ribbon" :class="won ? 'ribbon-red' : 'ribbon-blue'">{{ result.title || (won ? '太棒了！' : '再試一次！') }}</h3>
               <p v-if="result.text">{{ result.text }}</p>
-              <p v-if="result.stars !== undefined" class="result-stars" :aria-label="`${result.stars} 顆星`">
-                <span v-for="n in 3" :key="n" :class="{ off: n > result.stars }">★</span>
+              <p v-if="stars !== undefined" class="result-stars" :aria-label="`${stars} 顆星`">
+                <span v-for="n in 3" :key="n" :class="{ off: n > stars }">★</span>
               </p>
               <strong v-if="result.badge" class="result-badge">{{ result.badge }}</strong>
               <div v-if="result.items?.length" class="result-items">
                 <div v-for="item in result.items" :key="item.label" class="result-item"><small>{{ item.label }}</small><strong>{{ item.value }}</strong></div>
               </div>
+              <a v-if="reward" class="reward-link" :href="stickersUrl">得到 {{ reward.gained + reward.bonus }} 顆星星{{ reward.bonus ? `（今天首次過關 +${reward.bonus}）` : '' }}<br />共 {{ reward.stars }} 顆，去換貼紙 →</a>
               <div class="overlay-actions">
                 <button class="pill-button pill-yellow" @click="emit('start')">{{ result.again || '再玩一次' }}</button>
                 <slot name="result-actions" />

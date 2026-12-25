@@ -25,4 +25,5 @@ export const games = [
 export const findGame = id => games.find(game => game.id === String(id).toLowerCase())
 
 export const homeUrl = './index.html'
+export const stickersUrl = './stickers.html'
 export const gameUrl = id => `./game.html?id=${id}`

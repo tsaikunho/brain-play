@@ -1,8 +1,15 @@
 <script setup>
-import { games, gameUrl } from '../shared/games'
+import { onUnmounted, ref } from 'vue'
+import { games, gameUrl, stickersUrl } from '../shared/games'
 import { getMascot, groupPhoto } from '../shared/mascot'
+import { readRewards, stickers } from '../shared/rewards'
 
 const cards = games.map(game => ({ ...game, friend: getMascot(game.mascot) }))
+const rewards = ref(readRewards())
+// 按瀏覽器的上一頁回來時，更新星星
+const refresh = () => { rewards.value = readRewards() }
+window.addEventListener('pageshow', refresh)
+onUnmounted(() => window.removeEventListener('pageshow', refresh))
 </script>
 
 <template>
@@ -10,6 +17,7 @@ const cards = games.map(game => ({ ...game, friend: getMascot(game.mascot) }))
     <header class="hero">
       <h1>Brain Play</h1>
       <p>和好朋友們一起動動腦！</p>
+      <a class="sticker-link" :href="stickersUrl"><b aria-hidden="true">★</b> {{ rewards.stars }} 顆星星<span>貼紙簿 {{ rewards.owned.length }} / {{ stickers.length }} →</span></a>
       <img class="group-photo" :src="groupPhoto" width="2080" height="900" alt="樂樂龍、甜甜兔、聰聰熊和咪咪貓在草地上的合照" />
     </header>
 

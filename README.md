@@ -20,12 +20,15 @@ npm run preview  # 預覽建置結果
 ```text
 index.html              首頁
 game.html               遊戲頁（game.html?id=g01）
+stickers.html           貼紙簿
 public/images/mascots/  各角色的圖檔與合照 group-photo.webp
 src/home/               首頁畫面
+src/stickers/           貼紙簿畫面
 src/games/g01、g02…/   各遊戲的邏輯（App.vue）與遊戲區樣式（style.scss）
 src/shared/             共用檔案
   games.js              遊戲清單：標題、副標、角色、配色
   useGame.js            遊戲流程：難度、狀態、對話、最佳紀錄、計時
+  rewards.js            星星與貼紙：價格、過關獎勵、兌換
   input.js              鍵盤、方向鍵與滑動
   mascot.js / sound.js / storage.js / timer.js / random.js
   components/           GameShell 外框、ArrowPad 方向按鈕、HintButton 提示按鈕
@@ -36,4 +39,6 @@ src/shared/             共用檔案
 1. 在 `src/shared/games.js` 加一筆資料。
 2. 建立 `src/games/<id>/App.vue` 與 `style.scss`，用 `useGame()` 取得流程，畫面放進 `GameShell` 的 `#board`。
 
-最佳紀錄存在瀏覽器 LocalStorage，不會上傳。
+過關的星星由 `GameShell` 統一發放：`result.stars` 有值就用它，沒有則過關 2 顆、破紀錄 3 顆。
+
+最佳紀錄、星星與貼紙存在瀏覽器 LocalStorage，不會上傳。
